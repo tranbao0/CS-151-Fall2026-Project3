@@ -1,8 +1,8 @@
 package cs151.manager.accounts;
 
 import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -15,9 +15,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import cs151.utils.TextCipher;
+import cs151.utils.UnreadableTextException;
 
 public final class FileAccountStore implements AccountStore {
     private final Path file;
+    private final TextCipher cipher = new TextCipher("user-accounts");
 
     public FileAccountStore(Path file) {
         this.file = Objects.requireNonNull(file).toAbsolutePath();
@@ -44,10 +47,14 @@ public final class FileAccountStore implements AccountStore {
         if (Files.notExists(file)) {
             return accounts;
         }
+        String stored = Files.readString(file, StandardCharsets.UTF_8);
+        if (stored.isBlank()) {
+            return accounts;
+        }
         Properties entries = new UniqueKeyProperties();
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-            entries.load(reader);
-        } catch (IllegalArgumentException exception) {
+        try {
+            entries.load(new StringReader(cipher.decrypt(stored)));
+        } catch (UnreadableTextException | IllegalArgumentException exception) {
             throw new IOException("Cannot read the account file.", exception);
         }
         Set<String> keys = new HashSet<>();
@@ -73,9 +80,9 @@ public final class FileAccountStore implements AccountStore {
         Files.createDirectories(file.getParent());
         Path temporary = Files.createTempFile(file.getParent(), "accounts-", ".tmp");
         try {
-            try (Writer writer = Files.newBufferedWriter(temporary, StandardCharsets.UTF_8)) {
-                entries.store(writer, null);
-            }
+            StringWriter text = new StringWriter();
+            entries.store(text, null);
+            Files.writeString(temporary, cipher.encrypt(text.toString()), StandardCharsets.UTF_8);
             try {
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
                         StandardCopyOption.REPLACE_EXISTING);

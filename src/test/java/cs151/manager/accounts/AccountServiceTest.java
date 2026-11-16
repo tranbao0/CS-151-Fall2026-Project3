@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import cs151.utils.TextCipher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -127,9 +128,26 @@ class AccountServiceTest {
     @ParameterizedTest
     @ValueSource(strings = {"broken=\\uZZZZ", "Bao=", "Bao=one\nbao=two", "Bao=one\nBao=two", "Bo=password"})
     void damagedFileIsReportedAndKept(String content) throws IOException {
-        Files.writeString(accountFile(), content);
+        Files.writeString(accountFile(), new TextCipher("user-accounts").encrypt(content));
+        String stored = Files.readString(accountFile());
 
         assertThrows(IOException.class, () -> openAccounts().createAccount("New", "password"));
-        assertEquals(content, Files.readString(accountFile()));
+        assertEquals(stored, Files.readString(accountFile()));
+    }
+
+    @Test
+    void accountFileHidesUsernamesAndPasswords() throws IOException {
+        openAccounts().createAccount("Bao_Tran", "secret-password");
+
+        String stored = Files.readString(accountFile());
+        assertEquals(false, stored.contains("Bao_Tran") || stored.contains("secret-password"));
+    }
+
+    @Test
+    void unencryptedOrTamperedFileIsReportedAndKept() throws IOException {
+        Files.writeString(accountFile(), "Bao=password");
+
+        assertThrows(IOException.class, () -> openAccounts().logIn("Bao", "password"));
+        assertEquals("Bao=password", Files.readString(accountFile()));
     }
 }
