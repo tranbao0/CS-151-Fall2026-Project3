@@ -2,7 +2,7 @@
 
 **Overview:**
 
-Our project implements the three games, Blackjack, Snake Game, and Connect Four under a collective Game Mananger using JavaFX. The user will be able to play each game through a designed UI and achieve high scores. 
+This project uses Java and JavaFX to build a game manager for Blackjack, Snake, and Connect Four. The planned game manager supports account creation, login, game selection, and high scores for each user. Accounts and high scores remain available after the application closes.
 
 **Design:**
 
