@@ -8,6 +8,23 @@ This project uses Java and JavaFX to build a game manager for Blackjack, Snake, 
 
 **Installation Instructions:**
 
+Install JDK 21 and set `JAVA_HOME` to the JDK installation directory.
+The Maven wrapper downloads Maven 3.9.11 on its first run.
+Maven downloads the JavaFX and JUnit dependencies.
+The first build requires an internet connection.
+
+On Linux or macOS, build the project with:
+
+```sh
+./mvnw clean verify
+```
+
+On Windows, build the project with:
+
+```powershell
+.\mvnw.cmd clean verify
+```
+
 **Usage:**
 
 **Contributions:**

@@ -1,0 +1,24 @@
+package cs151;
+
+import cs151.ui.PaperPane;
+import cs151.ui.Zine;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public class GameManagerApp extends Application {
+    @Override
+    public void start(Stage stage) {
+        Zine.loadFonts();
+        PaperPane paper = new PaperPane();
+        paper.getChildren().add(new cs151.manager.login.LoginView());
+        Scene scene = new Scene(paper, 960, 600);
+        scene.getStylesheets().add(Zine.stylesheet());
+        stage.setScene(scene);
+        stage.setTitle("Some Classic Games");
+        stage.show();
+        // The window size includes the title bar and frame, so the minimum is read after show.
+        stage.setMinWidth(stage.getWidth());
+        stage.setMinHeight(stage.getHeight());
+    }
+}
