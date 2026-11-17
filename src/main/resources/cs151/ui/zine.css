@@ -1,0 +1,27 @@
+.root {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 14px;
+    -fx-dark-text-color: #1d1d1d;
+    -fx-mid-text-color: #1d1d1d;
+}
+
+.label { -fx-text-fill: #1d1d1d; }
+.cutout { -fx-font-family: "Archivo Black"; -fx-font-size: 44px; -fx-padding: 2px 10px; }
+.some { -fx-background-color: #ff4f8b; }
+.classic { -fx-background-color: #1d1d1d; -fx-text-fill: #ffffff; }
+.games { -fx-background-color: #ffd23f; }
+.marker { -fx-fill: transparent; -fx-stroke: #1d1d1d; -fx-stroke-width: 3; -fx-stroke-line-cap: round; }
+.marker-star { -fx-font-family: "Archivo Black"; -fx-font-size: 28px; }
+.tagline { -fx-font-size: 17px; }
+.course { -fx-font-size: 13px; -fx-opacity: 0.6; }
+.coupon { -fx-background-color: #ffffff; -fx-border-color: #1d1d1d; -fx-border-width: 2px; -fx-border-style: segments(7, 5); }
+.login-heading { -fx-font-family: "Archivo Black"; -fx-font-size: 26px; }
+.create-link, .create-link:visited { -fx-font-size: 13px; -fx-text-fill: #1d1d1d; -fx-underline: true; -fx-padding: 0 2px; -fx-border-width: 0; }
+.create-link:focused { -fx-background-color: #ffd23f; }
+.form-label { -fx-font-size: 13px; }
+.form-line { -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 0; -fx-border-color: #1d1d1d; -fx-border-width: 0 0 2px 0; -fx-padding: 4px 0 4px 0; -fx-font-size: 18px; -fx-text-fill: #1d1d1d; -fx-highlight-fill: #ffd23f; -fx-highlight-text-fill: #1d1d1d; }
+.form-line:focused { -fx-border-width: 0 0 3px 0; -fx-padding: 4px 0 3px 0; }
+.login-button { -fx-font-family: "Archivo Black"; -fx-font-size: 17px; -fx-text-fill: #1d1d1d; -fx-background-color: #ffd23f; -fx-background-radius: 0; -fx-background-insets: 0 3px 3px 0; -fx-border-color: #1d1d1d; -fx-border-width: 2px; -fx-border-radius: 0; -fx-border-insets: 0 3px 3px 0; -fx-padding: 8px 19px 11px 16px; -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 5, 5); }
+.login-button:focused { -fx-underline: true; }
+.login-button:pressed { -fx-background-insets: 3px 0 0 3px; -fx-border-insets: 3px 0 0 3px; -fx-padding: 11px 16px 8px 19px; -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 2, 2); }
+.coupon-footer { -fx-font-size: 12px; -fx-opacity: 0.55; }
