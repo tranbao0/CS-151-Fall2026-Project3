@@ -11,7 +11,9 @@
 .some { -fx-fill: #ff4f8b; }
 .classic { -fx-fill: #4fd18b; }
 .games { -fx-fill: #ffd23f; }
-.tape { -fx-fill: #efe2b8; -fx-opacity: 0.85; }
+.tape { -fx-fill: #efe2b8; }
+.tape.under { -fx-fill: #d8c48e; }
+.tape-strip { -fx-opacity: 0.85; }
 .marker { -fx-fill: transparent; -fx-stroke: #1d1d1d; -fx-stroke-width: 3; -fx-stroke-line-cap: round; }
 .marker-star { -fx-font-family: "Archivo Black"; -fx-font-size: 40px; }
 .tagline { -fx-font-size: 17px; }
@@ -27,3 +29,8 @@
 .login-button:focused { -fx-underline: true; }
 .login-button:pressed { -fx-background-insets: 3px 0 0 3px; -fx-border-insets: 3px 0 0 3px; -fx-padding: 11px 16px 8px 19px; -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 2, 2); }
 .coupon-footer { -fx-font-size: 12px; -fx-opacity: 0.55; }
+
+.form-hint {
+    -fx-font-size: 11px;
+    -fx-opacity: 0.55;
+}

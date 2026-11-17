@@ -1,10 +1,23 @@
 package cs151.manager.login;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.RotateTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.Timeline;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -17,6 +30,9 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextBoundsType;
+import javafx.scene.transform.Rotate;
+import javafx.scene.transform.Scale;
+import javafx.util.Duration;
 import cs151.ui.Zine;
 
 public final class LoginView extends Pane {
@@ -24,6 +40,19 @@ public final class LoginView extends Pane {
     private final PasswordField passwordField = new PasswordField();
     private final Button loginButton = new Button("LET ME IN");
     private final Hyperlink createLink = new Hyperlink("new? make an account →");
+
+    private final TextField newUsernameField = new TextField();
+    private final PasswordField newPasswordField = new PasswordField();
+    private final PasswordField confirmPasswordField = new PasswordField();
+    private final Button signupButton = new Button("SIGN ME UP");
+    private final Hyperlink backLink = new Hyperlink("← back to log in");
+    private final Pane flip = new Pane();
+    private final Pane front = new Pane();
+    private final Pane back = new Pane();
+    private boolean flipping;
+    private final DoubleProperty foldAngle = new SimpleDoubleProperty();
+    private final Polygon[] cardEnds = new Polygon[2];
+    private final DropShadow[] shadows = new DropShadow[2];
 
     private final SVGPath circle = new SVGPath();
     private final Label star = new Label("*");
@@ -53,22 +82,34 @@ public final class LoginView extends Pane {
         couponPaper.setId("coupon");
         couponPaper.getStyleClass().add("coupon");
         place(coupon, couponPaper, 0, 0, 416, 424);
-        place(this, coupon, 486, 82, 416, 424);
-        coupon.setRotate(1.5);
-        label("USERNAME", "username-label", "form-label", coupon, 26, 93, 360, 24);
+        flip.setId("coupon-flip");
+        flip.setRotationAxis(Rotate.Y_AXIS);
+        Pane tilt = new Pane();
+        tilt.setId("coupon-tilt");
+        place(this, tilt, 474, 82, 416, 424);
+        tilt.setRotate(1.5);
+        place(tilt, flip, 0, 0, 416, 424);
+        place(flip, coupon, 0, 0, 416, 424);
+        front.setId("coupon-front");
+        back.setId("coupon-back");
+        place(coupon, front, 0, 0, 416, 424);
+        place(coupon, back, 0, 0, 416, 424);
+        back.setScaleX(-1);
+        back.setVisible(false);
+        label("USERNAME", "username-label", "form-label", front, 26, 93, 360, 24);
         usernameField.setId("username");
         usernameField.getStyleClass().add("form-line");
-        place(coupon, usernameField, 26, 119, 364, 40);
-        label("PASSWORD", "password-label", "form-label", coupon, 26, 181, 360, 24);
+        place(front, usernameField, 26, 119, 364, 40);
+        label("PASSWORD", "password-label", "form-label", front, 26, 181, 360, 24);
         passwordField.setId("password");
         passwordField.getStyleClass().add("form-line");
-        place(coupon, passwordField, 26, 207, 364, 40);
+        place(front, passwordField, 26, 207, 364, 40);
         loginButton.setId("login-button");
         loginButton.getStyleClass().add("login-button");
         // The pressed face moves inside fixed bounds, so a press near its edge stays on the button.
         loginButton.setPickOnBounds(true);
-        place(coupon, loginButton, 26, 279, 183, 51);
-        label("valid for one player only", "coupon-footer", "coupon-footer", coupon, 26, 379, 360, 25);
+        place(front, loginButton, 26, 279, 183, 51);
+        label("valid for one player only", "coupon-footer", "coupon-footer", front, 26, 379, 360, 25);
 
         // The header is added after the form so Tab goes username, password, button, then the link.
         Label heading = new Label("LOG IN");
@@ -80,13 +121,118 @@ public final class LoginView extends Pane {
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox header = new HBox(heading, gap, createLink);
         header.setAlignment(Pos.BASELINE_LEFT);
-        place(coupon, header, 26, 26, 364, 40);
-        coupon.getChildren().add(scissors());
-        coupon.getChildren().addAll(tape("tape-1", 400, 10), tape("tape-2", 8, 426));
+        place(front, header, 26, 26, 364, 40);
+        label("USERNAME", "new-username-label", "form-label", back, 26, 80, 360, 24);
+        Label hint = label("3-16 letters, numbers, _ - .", "username-hint", "form-hint",
+                back, 26, 80, 364, 24);
+        hint.setAlignment(Pos.CENTER_RIGHT);
+        newUsernameField.setId("new-username");
+        newUsernameField.getStyleClass().add("form-line");
+        place(back, newUsernameField, 26, 102, 364, 40);
+        label("PASSWORD", "new-password-label", "form-label", back, 26, 156, 360, 24);
+        newPasswordField.setId("new-password");
+        newPasswordField.getStyleClass().add("form-line");
+        place(back, newPasswordField, 26, 178, 364, 40);
+        label("CONFIRM PASSWORD", "confirm-password-label", "form-label", back, 26, 232, 360, 24);
+        confirmPasswordField.setId("confirm-password");
+        confirmPasswordField.getStyleClass().add("form-line");
+        place(back, confirmPasswordField, 26, 254, 364, 40);
+        signupButton.setId("signup-button");
+        signupButton.getStyleClass().add("login-button");
+        signupButton.setPickOnBounds(true);
+        place(back, signupButton, 26, 318, 183, 51);
+        Label backHeading = new Label("NEW PLAYER");
+        backHeading.setId("back-heading");
+        backHeading.getStyleClass().add("login-heading");
+        backLink.setId("back-link");
+        backLink.getStyleClass().add("create-link");
+        Region backGap = new Region();
+        HBox.setHgrow(backGap, Priority.ALWAYS);
+        HBox backHeader = new HBox(backHeading, backGap, backLink);
+        backHeader.setAlignment(Pos.BASELINE_LEFT);
+        place(back, backHeader, 26, 26, 364, 40);
+        // The rotate angle drives the turn; the counter-rotation and the scale draw it flat on every renderer.
+        Rotate cancel = new Rotate(0, 208, 212, 0, Rotate.Y_AXIS);
+        Scale flat = new Scale(1, 1, 208, 212);
+        flip.getTransforms().addAll(cancel, flat);
+        flip.rotateProperty().addListener((observable, oldAngle, angle) -> {
+            cancel.setAngle(-angle.doubleValue());
+            flat.setX(Math.cos(Math.toRadians(angle.doubleValue())));
+        });
+        flip.rotateProperty().addListener((observable, oldAngle, angle) -> {
+            boolean rear = angle.doubleValue() >= 90;
+            if (back.isVisible() != rear) {
+                front.setVisible(!rear);
+                back.setVisible(rear);
+                (rear ? newUsernameField : usernameField).requestFocus();
+            }
+        });
+        createLink.setOnAction(event -> turn(true));
+        backLink.setOnAction(event -> turn(false));
+        front.getChildren().add(scissors("scissors-front"));
+        back.getChildren().add(scissors("scissors-back"));
+        Pane tapeLayer = new Pane();
+        tapeLayer.setId("tape-layer");
+        place(tilt, tapeLayer, 0, 0, 416, 424);
+        // Unmanaged, so moving tape points does not lay out the whole screen again.
+        tapeLayer.setManaged(false);
+        tapeLayer.setMouseTransparent(true);
+        for (int i = 0; i < 2; i++) {
+            Group strip = new Group();
+            strip.setId("tape-" + (i + 1));
+            strip.getStyleClass().add("tape-strip");
+            Polygon page = new Polygon();
+            page.setId(strip.getId() + "-page");
+            page.getStyleClass().add("tape");
+            Polygon card = new Polygon();
+            card.setId(strip.getId() + "-card");
+            card.getStyleClass().add("tape");
+            cardEnds[i] = card;
+            shadows[i] = new DropShadow();
+            tapePoints(page, i, false, 0);
+            strip.getChildren().addAll(page, card);
+            tapeLayer.getChildren().add(strip);
+        }
+        foldAngle.addListener((observable, oldAngle, angle) -> updateTape());
+        // Keys are dropped until the card finishes turning, so no key reaches either side mid-turn.
+        addEventFilter(KeyEvent.ANY, event -> {
+            if (flipping) {
+                event.consume();
+            }
+        });
+        updateTape();
     }
 
-    private static Pane scissors() {
+    private void turn(boolean showBack) {
+        if (flipping || back.isVisible() == showBack) {
+            return;
+        }
+        flipping = true;
+        flip.setMouseTransparent(true);
+        RotateTransition turn = new RotateTransition(Duration.millis(400), flip);
+        turn.setFromAngle(showBack ? 0 : 180);
+        turn.setToAngle(showBack ? 180 : 0);
+        turn.setInterpolator(Interpolator.SPLINE(0.2, 0, 0, 1));
+        Interpolator peelCurve = Interpolator.SPLINE(0.65, 0, 0.35, 1);
+        Timeline peel = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(foldAngle, 0)),
+                new KeyFrame(Duration.millis(200), new KeyValue(foldAngle, 160, peelCurve)));
+        Timeline press = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(foldAngle, 160)),
+                new KeyFrame(Duration.millis(200), new KeyValue(foldAngle, 0, peelCurve)));
+        SequentialTransition sequence = new SequentialTransition(peel, turn, press);
+        sequence.setOnFinished(event -> {
+            foldAngle.set(0);
+            flip.setRotate(showBack ? 180 : 0);
+            flip.setMouseTransparent(false);
+            flipping = false;
+        });
+        sequence.play();
+    }
+
+    private static Pane scissors(String id) {
         Pane scissors = new Pane();
+        scissors.setId(id);
         scissors.setMouseTransparent(true);
         fix(scissors, 38, 30);
         scissors.relocate(-12, -12);
@@ -177,26 +323,53 @@ public final class LoginView extends Pane {
         }
     }
 
-    // A 96x28 strip of masking tape with torn ends, centered on (centerX, centerY) and tilted 35 degrees.
-    private static Polygon tape(String id, double centerX, double centerY) {
-        double width = 96;
-        double height = 28;
-        double tooth = height / 8;
-        Polygon tape = new Polygon(0, 0, width, 0);
+    private void updateTape() {
+        double radians = Math.toRadians(foldAngle.get());
+        double lift = Math.sin(radians);
+        for (int i = 0; i < cardEnds.length; i++) {
+            Polygon card = cardEnds[i];
+            tapePoints(card, i, true, radians);
+            if (Math.cos(radians) < 0) {
+                if (!card.getStyleClass().contains("under")) {
+                    card.getStyleClass().add("under");
+                }
+            } else {
+                card.getStyleClass().remove("under");
+            }
+            DropShadow shadow = shadows[i];
+            shadow.setRadius(5 * lift);
+            shadow.setOffsetX(4 * lift);
+            shadow.setOffsetY(6 * lift);
+            shadow.setColor(Color.rgb(29, 29, 29, 0.4 * lift));
+            card.setEffect(foldAngle.get() == 0 ? null : shadow);
+        }
+    }
+
+    private static void tapePoints(Polygon polygon, int corner, boolean card, double angle) {
+        List<Double> points = new ArrayList<>(22);
+        double far = card ? -26 : 53;
+        // A half-pixel overlap seals the shared edge during rasterization.
+        double hinge = card ? 0 : -0.5;
+        tapePoint(points, corner, hinge, -14, angle);
+        tapePoint(points, corner, far, -14, angle);
         for (int i = 1; i <= 8; i++) {
-            tape.getPoints().addAll(width - (i % 2) * 3, i * tooth);
+            double torn = far + (card ? 1 : -1) * (i % 2) * 3;
+            tapePoint(points, corner, torn, -14 + i * 3.5, angle);
         }
-        tape.getPoints().addAll(0.0, height);
-        for (int i = 7; i >= 1; i--) {
-            tape.getPoints().addAll((i % 2) * 3.0, i * tooth);
-        }
-        tape.setId(id);
-        tape.getStyleClass().add("tape");
-        tape.setManaged(false);
-        tape.setMouseTransparent(true);
-        tape.relocate(centerX - width / 2, centerY - height / 2);
-        tape.setRotate(35);
-        return tape;
+        tapePoint(points, corner, hinge, 14, angle);
+        polygon.getPoints().setAll(points);
+    }
+
+    private static void tapePoint(List<Double> points, int corner, double s, double t, double angle) {
+        double hx = corner == 0 ? 416 : 0;
+        double hy = corner == 0 ? 0 : 424;
+        double length = Math.hypot(208, 212);
+        double ux = (hx - 208) / length;
+        double uy = (hy - 212) / length;
+        double scale = 120 / (120 + s * Math.sin(angle));
+        double along = s * Math.cos(angle) * scale;
+        points.add(hx + ux * along - uy * t * scale);
+        points.add(hy + uy * along + ux * t * scale);
     }
 
     private static Label label(String text, String id, String styles, Pane parent,
@@ -223,5 +396,10 @@ public final class LoginView extends Pane {
     public TextField getUsernameField() { return usernameField; }
     public PasswordField getPasswordField() { return passwordField; }
     public Button getLoginButton() { return loginButton; }
+    public TextField getNewUsernameField() { return newUsernameField; }
+    public PasswordField getNewPasswordField() { return newPasswordField; }
+    public PasswordField getConfirmPasswordField() { return confirmPasswordField; }
+    public Button getSignupButton() { return signupButton; }
+    public Hyperlink getBackLink() { return backLink; }
     public Hyperlink getCreateLink() { return createLink; }
 }
