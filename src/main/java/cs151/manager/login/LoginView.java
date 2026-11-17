@@ -1,5 +1,8 @@
 package cs151.manager.login;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -9,7 +12,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Polygon;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.shape.Shape;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextBoundsType;
 import cs151.ui.Zine;
 
 public final class LoginView extends Pane {
@@ -18,32 +25,34 @@ public final class LoginView extends Pane {
     private final Button loginButton = new Button("LET ME IN");
     private final Hyperlink createLink = new Hyperlink("new? make an account →");
 
+    private final SVGPath circle = new SVGPath();
+    private final Label star = new Label("*");
+    private final Map<Label, Double> baselines = new LinkedHashMap<>();
+    private final Map<Label, Polygon[]> highlights = new LinkedHashMap<>();
+
     public LoginView() {
-        fix(this, 960, 600);
-        Pane title = new Pane();
-        place(this, title, 64, 80, 340, 200);
-        title.setRotate(-2);
-        cutout("SOME", "title-some", "some", title, 0, 0).setRotate(-4);
-        SVGPath circle = new SVGPath();
+        fix(this, Zine.PAGE_WIDTH, Zine.PAGE_HEIGHT);
+        titleWord("SOME", "some", 160);
         circle.setId("title-circle");
         circle.getStyleClass().add("marker");
         circle.setContent("M30 10 C 90 -8, 196 4, 194 40 C 192 76, 60 86, 14 62 C -10 48, 8 16, 60 8");
-        circle.setLayoutX(-16);
-        circle.setLayoutY(-14);
-        Label star = new Label("*");
+        circle.setManaged(false);
+        circle.setScaleX(64.0 / 44);
+        circle.setScaleY(64.0 / 44);
         star.setId("title-star");
         star.getStyleClass().add("marker-star");
-        star.setRotate(14);
-        star.relocate(190, -20);
-        title.getChildren().addAll(circle, star);
-        cutout("CLASSIC", "title-classic", "classic", title, 0, 57);
-        cutout("GAMES", "title-games", "games", title, 4, 114);
-        label("we only built three lol", "tagline", "tagline", this, 68, 288, 340, 30);
-        label("CS 151: Object-Oriented Design · Fall 2026", "course", "course", this, 64, 540, 440, 26);
+        star.setManaged(false);
+        getChildren().addAll(circle, star);
+        titleWord("CLASSIC", "classic", 240);
+        titleWord("GAMES", "games", 320);
+        baselineLabel("we only built three lol", "tagline", "tagline", 380);
+        baselineLabel("CS 151: Object-Oriented Design · Fall 2026", "course", "course", 560);
 
         Pane coupon = new Pane();
-        coupon.setId("coupon");
-        coupon.getStyleClass().add("coupon");
+        Region couponPaper = new Region();
+        couponPaper.setId("coupon");
+        couponPaper.getStyleClass().add("coupon");
+        place(coupon, couponPaper, 0, 0, 416, 424);
         place(this, coupon, 486, 82, 416, 424);
         coupon.setRotate(1.5);
         label("USERNAME", "username-label", "form-label", coupon, 26, 93, 360, 24);
@@ -73,6 +82,7 @@ public final class LoginView extends Pane {
         header.setAlignment(Pos.BASELINE_LEFT);
         place(coupon, header, 26, 26, 364, 40);
         coupon.getChildren().add(scissors());
+        coupon.getChildren().addAll(tape("tape-1", 400, 10), tape("tape-2", 8, 426));
     }
 
     private static Pane scissors() {
@@ -87,7 +97,7 @@ public final class LoginView extends Pane {
         for (Circle ring : new Circle[] {a, b}) {
             ring.setFill(Color.TRANSPARENT);
         }
-        for (javafx.scene.shape.Shape part : new javafx.scene.shape.Shape[] {a, b, bladeA, bladeB}) {
+        for (Shape part : new Shape[] {a, b, bladeA, bladeB}) {
             part.setStroke(Zine.INK);
             part.setStrokeWidth(2);
         }
@@ -95,15 +105,98 @@ public final class LoginView extends Pane {
         return scissors;
     }
 
-    private static Label cutout(String text, String id, String color, Pane parent, double x, double y) {
+    private void baselineLabel(String text, String id, String style, double baseline) {
         Label label = new Label(text);
         label.setId(id);
-        label.getStyleClass().addAll("cutout", color);
-        label.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        label.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        label.relocate(x, y);
-        parent.getChildren().add(label);
-        return label;
+        label.getStyleClass().add(style);
+        baselines.put(label, baseline);
+        getChildren().add(label);
+    }
+
+    private void titleWord(String text, String name, double baseline) {
+        Polygon[] passes = new Polygon[2];
+        for (int i = 0; i < passes.length; i++) {
+            passes[i] = new Polygon();
+            passes[i].setId("hl-" + name + "-" + (i + 1));
+            passes[i].getStyleClass().addAll("highlighter", name);
+            passes[i].setManaged(false);
+            passes[i].setMouseTransparent(true);
+            getChildren().add(passes[i]);
+        }
+        baselineLabel(text, "title-" + name, "title-word", baseline);
+        Label label = (Label) getChildren().get(getChildren().size() - 1);
+        highlights.put(label, passes);
+    }
+
+    @Override
+    protected void layoutChildren() {
+        super.layoutChildren();
+        for (var entry : baselines.entrySet()) {
+            Label label = entry.getKey();
+            label.autosize();
+            double baseline = entry.getValue();
+            label.relocate(60, baseline - label.getBaselineOffset());
+            if (!highlights.containsKey(label)) {
+                continue;
+            }
+            Text measure = new Text(label.getText());
+            measure.setFont(label.getFont());
+            measure.setBoundsType(TextBoundsType.VISUAL);
+            double width = Math.max(measure.getBoundsInLocal().getWidth(), label.getWidth());
+            Text cap = new Text("H");
+            cap.setFont(label.getFont());
+            cap.setBoundsType(TextBoundsType.VISUAL);
+            double height = cap.getBoundsInLocal().getHeight();
+            var passes = highlights.get(label);
+            stroke(passes[0], 50, baseline - height - 4, width + 12, height / 2 + 8,
+                    label.getText().hashCode());
+            stroke(passes[1], 56, baseline - height / 2 - 6, width + 6, height / 2 + 12,
+                    label.getText().hashCode() + 1);
+            if (label.getId().equals("title-some")) {
+                var bounds = circle.getBoundsInParent();
+                circle.setTranslateX(circle.getTranslateX() + 60 + width / 2 - bounds.getCenterX());
+                circle.setTranslateY(circle.getTranslateY() + baseline - height / 2 - bounds.getCenterY());
+                star.autosize();
+                bounds = circle.getBoundsInParent();
+                star.relocate(bounds.getMaxX() + 2, bounds.getMinY() - 20);
+            }
+        }
+    }
+
+    private static void stroke(Polygon polygon, double x, double y,
+                               double width, double height, long seed) {
+        Random random = new Random(seed);
+        polygon.getPoints().clear();
+        for (int i = 0; i <= 8; i++) {
+            polygon.getPoints().addAll(x + 6 + i * (width - 6) / 8,
+                    y + random.nextDouble() * 2.4 - 1.2);
+        }
+        for (int i = 8; i >= 0; i--) {
+            polygon.getPoints().addAll(x + i * (width - 6) / 8,
+                    y + height + random.nextDouble() * 2.4 - 1.2);
+        }
+    }
+
+    // A 96x28 strip of masking tape with torn ends, centered on (centerX, centerY) and tilted 35 degrees.
+    private static Polygon tape(String id, double centerX, double centerY) {
+        double width = 96;
+        double height = 28;
+        double tooth = height / 8;
+        Polygon tape = new Polygon(0, 0, width, 0);
+        for (int i = 1; i <= 8; i++) {
+            tape.getPoints().addAll(width - (i % 2) * 3, i * tooth);
+        }
+        tape.getPoints().addAll(0.0, height);
+        for (int i = 7; i >= 1; i--) {
+            tape.getPoints().addAll((i % 2) * 3.0, i * tooth);
+        }
+        tape.setId(id);
+        tape.getStyleClass().add("tape");
+        tape.setManaged(false);
+        tape.setMouseTransparent(true);
+        tape.relocate(centerX - width / 2, centerY - height / 2);
+        tape.setRotate(35);
+        return tape;
     }
 
     private static Label label(String text, String id, String styles, Pane parent,

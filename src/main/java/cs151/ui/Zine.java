@@ -12,6 +12,8 @@ import javafx.scene.paint.ImagePattern;
 import javafx.scene.text.Font;
 
 public final class Zine {
+    public static final double PAGE_WIDTH = 960;
+    public static final double PAGE_HEIGHT = 600;
     public static final Color PAPER = Color.web("#ffffff");
     public static final Color SHEET = Color.web("#ffffff");
     public static final Color INK = Color.web("#1d1d1d");
@@ -43,7 +45,7 @@ public final class Zine {
         fontsLoaded = true;
     }
 
-    /** Graph paper tile: 1px lines every {@code cell} pixels, with a major line every {@code every} cells. */
+    // Graph paper tile with 1px lines: cell is the line spacing in pixels, and every is the number of cells between major lines.
     public static ImagePattern grid(Color minor, Color major, int cell, int every) {
         int size = cell * every;
         WritableImage tile = new WritableImage(size, size);

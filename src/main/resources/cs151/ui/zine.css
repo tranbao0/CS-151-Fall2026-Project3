@@ -6,12 +6,14 @@
 }
 
 .label { -fx-text-fill: #1d1d1d; }
-.cutout { -fx-font-family: "Archivo Black"; -fx-font-size: 44px; -fx-padding: 2px 10px; }
-.some { -fx-background-color: #ff4f8b; }
-.classic { -fx-background-color: #1d1d1d; -fx-text-fill: #ffffff; }
-.games { -fx-background-color: #ffd23f; }
+.title-word { -fx-font-family: "Archivo Black"; -fx-font-size: 64px; -fx-padding: 0; }
+.highlighter { -fx-opacity: 0.5; -fx-blend-mode: multiply; }
+.some { -fx-fill: #ff4f8b; }
+.classic { -fx-fill: #4fd18b; }
+.games { -fx-fill: #ffd23f; }
+.tape { -fx-fill: #efe2b8; -fx-opacity: 0.85; }
 .marker { -fx-fill: transparent; -fx-stroke: #1d1d1d; -fx-stroke-width: 3; -fx-stroke-line-cap: round; }
-.marker-star { -fx-font-family: "Archivo Black"; -fx-font-size: 28px; }
+.marker-star { -fx-font-family: "Archivo Black"; -fx-font-size: 40px; }
 .tagline { -fx-font-size: 17px; }
 .course { -fx-font-size: 13px; -fx-opacity: 0.6; }
 .coupon { -fx-background-color: #ffffff; -fx-border-color: #1d1d1d; -fx-border-width: 2px; -fx-border-style: segments(7, 5); }
