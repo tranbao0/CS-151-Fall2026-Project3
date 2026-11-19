@@ -1,6 +1,7 @@
 package cs151.utils;
 
 import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
@@ -58,7 +59,7 @@ public final class TextCipher {
                     .decode(ByteBuffer.wrap(plain))
                     .toString();
         } catch (IllegalArgumentException | GeneralSecurityException
-                | java.nio.charset.CharacterCodingException exception) {
+                | CharacterCodingException exception) {
             throw new UnreadableTextException(exception);
         }
     }

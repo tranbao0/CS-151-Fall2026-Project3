@@ -1,5 +1,6 @@
 package cs151;
 
+import cs151.manager.login.LoginView;
 import cs151.ui.PaperPane;
 import cs151.ui.Zine;
 import javafx.application.Application;
@@ -11,7 +12,7 @@ public class GameManagerApp extends Application {
     public void start(Stage stage) {
         Zine.loadFonts();
         PaperPane paper = new PaperPane();
-        paper.getChildren().add(new cs151.manager.login.LoginView());
+        paper.getChildren().add(new LoginView());
         Scene scene = new Scene(paper, 960, 600);
         scene.getStylesheets().add(Zine.stylesheet());
         stage.setScene(scene);

@@ -2,9 +2,35 @@
 
 **Overview:**
 
-This project uses Java and JavaFX to build a game manager for Blackjack, Snake, and Connect Four. The planned game manager supports account creation, login, game selection, and high scores for each user. Accounts and high scores remain available after the application closes.
+This project uses Java and JavaFX to build a game manager for Blackjack, Snake, and Connect Four.
+Players create an account, log in, pick a game from the main menu, and keep a high score for each game.
+Accounts and high scores stay saved after the application closes.
 
 **Design:**
+
+The code is split into packages by responsibility:
+
+- `cs151`: the application launcher and the JavaFX application class.
+- `cs151.manager.accounts`: accounts, username rules, and the account file.
+- `cs151.manager.login`: the Log In and Create Account screen.
+- `cs151.ui`: the shared look (colors, fonts, paper background, and stylesheet).
+- `cs151.utils`: a shared symmetric cipher (AES-GCM) for saved text.
+- Each game lives in its own package.
+
+Model classes keep their fields private.
+Game logic has no JavaFX code, so it can be unit tested.
+File access stays in its own classes.
+
+Saved files:
+
+- `user_accounts.txt` holds the accounts. The whole file is encrypted with the shared cipher.
+- `high_scores.txt` holds one best score per player for each game. A player who has not played a game starts at 1000.
+
+Username rules:
+
+- 3 to 16 characters: letters, numbers, `_`, `-`, `.`, and single spaces between words.
+- Names ignore case, so "Bao" and "bao" are the same player.
+- A new name that looks like an existing name (for example `I` and `l`, or `0` and `O`) is rejected.
 
 **Installation Instructions:**
 
@@ -27,12 +53,34 @@ On Windows, build the project with:
 
 **Usage:**
 
+On Linux or macOS, start the application with:
+
+```sh
+./mvnw javafx:run
+```
+
+On Windows, start the application with:
+
+```powershell
+.\mvnw.cmd javafx:run
+```
+
+1. Log in with your username and password, then select **LET ME IN**.
+2. New players select **new? make an account**, fill in a username, a password, and the password again, then select **SIGN ME UP**.
+3. The main menu shows your top 5 scores and the games.
+4. Select a game to play it.
+5. Select **Main Menu** in the toolbar to go back to the main menu from any screen.
+
+The application saves `user_accounts.txt` and `high_scores.txt` in the folder it starts from.
+
+Demo video: the link is added with the final submission.
+
 **Contributions:**
 
-Nam: Snake Game
+Nam: Snake game
 
-Angelica: Blackjack Game
+Angelica: Blackjack game
 
-Thaneesha: Connect Four Game
+Thaneesha: Connect Four game
 
-Bao: Game Manager & Ui
+Bao: Game manager and UI (build setup, accounts and login, encrypted account file, shared look, main menu, high scores, and toolbar)
