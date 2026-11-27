@@ -16,12 +16,14 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.control.*;
+import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
@@ -49,6 +51,8 @@ public final class LoginView extends Pane {
     private final Pane flip = new Pane();
     private final Pane front = new Pane();
     private final Pane back = new Pane();
+    private final DenialStamp frontStamp = new DenialStamp("stamp-front", 210);
+    private final DenialStamp backStamp = new DenialStamp("stamp-back", 223);
     private boolean flipping;
     private final DoubleProperty foldAngle = new SimpleDoubleProperty();
     private final Polygon[] cardEnds = new Polygon[2];
@@ -171,6 +175,8 @@ public final class LoginView extends Pane {
         backLink.setOnAction(event -> turn(false));
         front.getChildren().add(scissors("scissors-front"));
         back.getChildren().add(scissors("scissors-back"));
+        front.getChildren().add(frontStamp);
+        back.getChildren().add(backStamp);
         Pane tapeLayer = new Pane();
         tapeLayer.setId("tape-layer");
         place(tilt, tapeLayer, 0, 0, 416, 424);
@@ -201,6 +207,50 @@ public final class LoginView extends Pane {
             }
         });
         updateTape();
+    }
+
+    public void deny(String reason) {
+        clearDenial();
+        DenialStamp stamp = back.isVisible() ? backStamp : frontStamp;
+        stamp.reason.setText(reason);
+        stamp.setVisible(true);
+    }
+
+    public void clearDenial() {
+        frontStamp.setVisible(false);
+        backStamp.setVisible(false);
+    }
+
+    private static final class DenialStamp extends VBox {
+        private final HBox word = new HBox(3);
+        private final Label reason = new Label();
+
+        private DenialStamp(String id, double centerY) {
+            setId(id);
+            getStyleClass().add("stamp");
+            setVisible(false);
+            setMouseTransparent(true);
+            setRotate(-12);
+            setBlendMode(BlendMode.MULTIPLY);
+            layoutXProperty().bind(widthProperty().multiply(-0.5).add(208));
+            layoutYProperty().bind(heightProperty().multiply(-0.5).add(centerY));
+
+            word.setId(id + "-word");
+            word.getStyleClass().add("stamp-word");
+            for (char letter : "DENIED".toCharArray()) {
+                word.getChildren().add(new Text(String.valueOf(letter)));
+            }
+
+            reason.setId(id + "-reason");
+            reason.getStyleClass().add("stamp-reason");
+            reason.setWrapText(true);
+            getChildren().addAll(word, reason);
+        }
+
+        @Override
+        protected double computePrefWidth(double height) {
+            return snappedLeftInset() + word.prefWidth(-1) + snappedRightInset();
+        }
     }
 
     private void turn(boolean showBack) {
