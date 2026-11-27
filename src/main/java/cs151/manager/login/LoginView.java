@@ -53,6 +53,7 @@ public final class LoginView extends Pane {
     private final Pane back = new Pane();
     private final DenialStamp frontStamp = new DenialStamp("stamp-front", 210);
     private final DenialStamp backStamp = new DenialStamp("stamp-back", 223);
+    private boolean targetBack;
     private boolean flipping;
     private final DoubleProperty foldAngle = new SimpleDoubleProperty();
     private final Polygon[] cardEnds = new Polygon[2];
@@ -110,6 +111,7 @@ public final class LoginView extends Pane {
         place(front, passwordField, 26, 207, 364, 40);
         loginButton.setId("login-button");
         loginButton.getStyleClass().add("login-button");
+        loginButton.setDefaultButton(true);
         // The pressed face moves inside fixed bounds, so a press near its edge stays on the button.
         loginButton.setPickOnBounds(true);
         place(front, loginButton, 26, 279, 183, 51);
@@ -168,6 +170,8 @@ public final class LoginView extends Pane {
             if (back.isVisible() != rear) {
                 front.setVisible(!rear);
                 back.setVisible(rear);
+                (rear ? loginButton : signupButton).setDefaultButton(false);
+                (rear ? signupButton : loginButton).setDefaultButton(true);
                 (rear ? newUsernameField : usernameField).requestFocus();
             }
         });
@@ -177,6 +181,10 @@ public final class LoginView extends Pane {
         back.getChildren().add(scissors("scissors-back"));
         front.getChildren().add(frontStamp);
         back.getChildren().add(backStamp);
+        for (TextField field : List.of(usernameField, passwordField, newUsernameField,
+                newPasswordField, confirmPasswordField)) {
+            field.textProperty().addListener((observable, oldText, newText) -> clearDenial());
+        }
         Pane tapeLayer = new Pane();
         tapeLayer.setId("tape-layer");
         place(tilt, tapeLayer, 0, 0, 416, 424);
@@ -211,7 +219,7 @@ public final class LoginView extends Pane {
 
     public void deny(String reason) {
         clearDenial();
-        DenialStamp stamp = back.isVisible() ? backStamp : frontStamp;
+        DenialStamp stamp = targetBack ? backStamp : frontStamp;
         stamp.reason.setText(reason);
         stamp.setVisible(true);
     }
@@ -254,10 +262,12 @@ public final class LoginView extends Pane {
     }
 
     private void turn(boolean showBack) {
-        if (flipping || back.isVisible() == showBack) {
+        if (flipping || targetBack == showBack) {
             return;
         }
         flipping = true;
+        targetBack = showBack;
+        clearDenial();
         flip.setMouseTransparent(true);
         RotateTransition turn = new RotateTransition(Duration.millis(400), flip);
         turn.setFromAngle(showBack ? 0 : 180);
