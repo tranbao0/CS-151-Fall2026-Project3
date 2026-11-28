@@ -28,7 +28,6 @@
     -fx-border-insets: 0, 7px;
     -fx-border-radius: 6px, 3px;
     -fx-padding: 6px 16px 9px;
-    -fx-opacity: 0.9;
 }
 .stamp-word {
     -fx-alignment: center;

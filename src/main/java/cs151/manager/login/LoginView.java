@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -218,25 +220,31 @@ public final class LoginView extends Pane {
     }
 
     public void deny(String reason) {
-        clearDenial();
         DenialStamp stamp = targetBack ? backStamp : frontStamp;
-        stamp.reason.setText(reason);
-        stamp.setVisible(true);
+        DenialStamp other = targetBack ? frontStamp : backStamp;
+        other.hide();
+        stamp.slam(reason);
     }
 
     public void clearDenial() {
-        frontStamp.setVisible(false);
-        backStamp.setVisible(false);
+        frontStamp.fade();
+        backStamp.fade();
     }
 
     private static final class DenialStamp extends VBox {
+        private static final double FULL_INK = 0.9;
+        private static final Interpolator EASE_IN = Interpolator.SPLINE(0.32, 0, 0.67, 0);
+        private static final Interpolator EASE_OUT = Interpolator.SPLINE(0.33, 1, 0.68, 1);
+
         private final HBox word = new HBox(3);
         private final Label reason = new Label();
+        private Animation animation;
 
         private DenialStamp(String id, double centerY) {
             setId(id);
             getStyleClass().add("stamp");
             setVisible(false);
+            setOpacity(FULL_INK);
             setMouseTransparent(true);
             setRotate(-12);
             setBlendMode(BlendMode.MULTIPLY);
@@ -253,6 +261,60 @@ public final class LoginView extends Pane {
             reason.getStyleClass().add("stamp-reason");
             reason.setWrapText(true);
             getChildren().addAll(word, reason);
+        }
+
+        private void slam(String message) {
+            stopAnimation();
+            reason.setText(message);
+            setScaleX(1.45);
+            setScaleY(1.45);
+            setOpacity(0);
+            setVisible(true);
+            animation = new Timeline(
+                    new KeyFrame(Duration.millis(110),
+                            new KeyValue(scaleXProperty(), 0.96, EASE_IN),
+                            new KeyValue(scaleYProperty(), 0.96, EASE_IN),
+                            new KeyValue(opacityProperty(), 0.405, Interpolator.LINEAR)),
+                    new KeyFrame(Duration.millis(112),
+                            new KeyValue(opacityProperty(), 0.765, Interpolator.LINEAR)),
+                    new KeyFrame(Duration.millis(200),
+                            new KeyValue(scaleXProperty(), 1.0, EASE_OUT),
+                            new KeyValue(scaleYProperty(), 1.0, EASE_OUT),
+                            new KeyValue(opacityProperty(), FULL_INK, EASE_OUT)));
+            animation.setOnFinished(event -> animation = null);
+            animation.play();
+        }
+
+        private void fade() {
+            if (!isVisible() || animation instanceof FadeTransition) {
+                return;
+            }
+            stopAnimation();
+            FadeTransition fade = new FadeTransition(Duration.millis(120), this);
+            fade.setFromValue(getOpacity());
+            fade.setToValue(0);
+            fade.setInterpolator(EASE_OUT);
+            fade.setOnFinished(event -> {
+                animation = null;
+                hide();
+            });
+            animation = fade;
+            animation.play();
+        }
+
+        private void hide() {
+            stopAnimation();
+            setVisible(false);
+            setScaleX(1.0);
+            setScaleY(1.0);
+            setOpacity(FULL_INK);
+        }
+
+        private void stopAnimation() {
+            if (animation != null) {
+                animation.stop();
+                animation = null;
+            }
         }
 
         @Override
