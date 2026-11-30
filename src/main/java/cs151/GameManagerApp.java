@@ -7,6 +7,8 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import cs151.snake.*;
+
 public class GameManagerApp extends Application {
     @Override
     public void start(Stage stage) {
