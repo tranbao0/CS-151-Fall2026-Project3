@@ -14,6 +14,7 @@ public class GameManagerApp extends Application {
     public void start(Stage stage) {
         Zine.loadFonts();
         PaperPane paper = new PaperPane();
+        // Coding note: occassionally changes input to another view to test specific game UI
         paper.getChildren().add(new LoginView());
         Scene scene = new Scene(paper, 960, 600);
         scene.getStylesheets().add(Zine.stylesheet());
