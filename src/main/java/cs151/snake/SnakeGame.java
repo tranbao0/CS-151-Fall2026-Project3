@@ -14,10 +14,10 @@ public class SnakeGame {
 
     public void move() {
         switch (direction) {
-            case TOP:
+            case UP:
                 head.setY(head.getY() - 20);
                 break;
-            case BOTTOM:
+            case DOWN:
                 head.setY(head.getY() + 20);
                 break;
             case LEFT:
@@ -27,6 +27,11 @@ public class SnakeGame {
                 head.setX(head.getX() + 20);
                 break;
         }
+    }
+
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+        System.out.println("Snake now moving: " + direction);
     }
 
     public Coordinate getHead() {

@@ -1,8 +1,8 @@
 package cs151.snake;
 
 public enum Direction {
-    TOP,
-    BOTTOM,
+    UP,
+    DOWN,
     LEFT,
     RIGHT
 }

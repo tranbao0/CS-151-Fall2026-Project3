@@ -16,6 +16,7 @@ public class SnakeView extends BorderPane {
 
     SnakeGame snakeGame = new SnakeGame();
 
+    // Creates a snake head and makes it start moving on its own
     public SnakeView() {
         setTop(scoreLabel);
         head = new Rectangle (20, 20);
@@ -36,6 +37,28 @@ public class SnakeView extends BorderPane {
 
         timeline.setCycleCount(Timeline.INDEFINITE);
         timeline.play();
+
+        setFocusTraversable(true);
+        requestFocus();
+        
+        setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case UP:
+                    snakeGame.setDirection(Direction.UP);
+                    break;
+                case DOWN:
+                    snakeGame.setDirection(Direction.DOWN);
+                    break;
+                case LEFT:
+                    snakeGame.setDirection(Direction.LEFT);
+                    break;
+                case RIGHT:
+                    snakeGame.setDirection(Direction.RIGHT);
+                    break;
+                default:
+                    break;
+            }
+        });
     }
 
 
