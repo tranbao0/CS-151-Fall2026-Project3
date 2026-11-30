@@ -7,11 +7,14 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import cs151.snake.*;
+
 public class GameManagerApp extends Application {
     @Override
     public void start(Stage stage) {
         Zine.loadFonts();
         PaperPane paper = new PaperPane();
+        // Coding note: occassionally changes input to another view to test specific game UI
         paper.getChildren().add(new LoginView());
         Scene scene = new Scene(paper, 960, 600);
         scene.getStylesheets().add(Zine.stylesheet());
