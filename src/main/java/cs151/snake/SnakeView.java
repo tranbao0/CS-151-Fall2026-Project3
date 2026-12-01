@@ -8,22 +8,24 @@ import javafx.util.Duration;
 import javafx.scene.control.*;
 import cs151.ui.PaperPane;
 import javafx.scene.paint.Color;
+import java.util.ArrayList;
 
 
 public class SnakeView extends BorderPane {
 
     private Rectangle head;
     private Rectangle board;
-    
-    Label scoreLabel = new Label("Score: 0");
+    private ArrayList<Rectangle> foodPieces = new ArrayList<>();
 
     SnakeGame snakeGame = new SnakeGame();
+
+    Label scoreLabel = new Label("Score: 0");
 
     // Creates a snake head and makes it start moving on its own
     public SnakeView() {
         setTop(scoreLabel);
 
-        // Game Board
+        // Game Board (X: 200 to 760, Y: 20 to 560)
         board = new Rectangle(200, 20, 560, 560);
         board.setFill(Color.TRANSPARENT);
         board.setStroke(Color.BLACK);
@@ -36,14 +38,32 @@ public class SnakeView extends BorderPane {
         head.setY(snakeGame.getHead().getY());
         getChildren().add(head);
 
+        // Food pieces
+        for (int i = 0; i < 5; ++i) {
+            snakeGame.createFood();
+        }
+        for (int j = 0; j < snakeGame.getFoodListSize(); ++j) {
+            createFoodBlock(j);
+        }
+
+
         // Automatic movement of Snake
         Timeline timeline = new Timeline();
         timeline.getKeyFrames().add(
             new KeyFrame(
                 Duration.seconds(1),
                 e -> {      
-            snakeGame.move();
 
+            snakeGame.move();
+            if (snakeGame.isEating()) {
+                int eatenFoodNum = snakeGame.getEatenFoodNum();
+                Rectangle eatenFood = foodPieces.get(eatenFoodNum);
+                foodPieces.remove(eatenFoodNum);
+                getChildren().remove(eatenFood);
+                createFoodBlock(4);
+                snakeGame.setEating(false);
+                updateScore();
+            }
             if (snakeGame.isGameOver()) {
                 timeline.stop();
                 scoreLabel.setText("Game Over! Final Score: " + scoreLabel.getText().substring(7));
@@ -79,6 +99,20 @@ public class SnakeView extends BorderPane {
             }
         });
 
+    }
+
+    public void createFoodBlock(int foodNum) {
+        Rectangle food = new Rectangle(20, 20);
+        food.setFill(Color.GREEN);
+        food.setX(snakeGame.getFoodNum(foodNum).getX());
+        food.setY(snakeGame.getFoodNum(foodNum).getY());
+        foodPieces.add(food);
+        getChildren().add(food);
+    }
+
+    public void updateScore() {
+        scoreLabel = new Label("Score:" + snakeGame.getScore());
+        setTop(scoreLabel);
     }
 
 
