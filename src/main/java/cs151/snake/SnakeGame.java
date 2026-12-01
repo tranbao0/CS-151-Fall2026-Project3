@@ -6,7 +6,6 @@ public class SnakeGame {
 
     private Coordinate head;
     private Direction direction;
-    private Coordinate food;
     private ArrayList<Coordinate> foodList = new ArrayList<>();
     private boolean eating;
     private int eatenFood;
@@ -72,13 +71,14 @@ public class SnakeGame {
         createFood();
         eating = true;
         ++score;
+        createBodyPart();
     }
 
     // Creates a random food coordinate, adds it to the food list
     public void createFood() {
         int randomX;
         int randomY;
-        randomX = (random.nextInt(28) + 9) * 20;
+        randomX = (random.nextInt(28) + 10) * 20;
         randomY = (random.nextInt(28) + 1) * 20;
         Coordinate food = new Coordinate(randomX, randomY);
 
@@ -90,6 +90,12 @@ public class SnakeGame {
         }
     }
 
+    // Creates another snake body coordinate after eating food
+    public void createBodyPart() {
+        
+    }
+
+    // Checks if a new food piece is on the snake or another food piece
     public boolean checkDuplicate(Coordinate food) {
         for (Coordinate foodPiece : foodList) {
             if (food.getX() == foodPiece.getX() && food.getY() == foodPiece.getY()) {
