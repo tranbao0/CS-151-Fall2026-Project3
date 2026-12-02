@@ -17,6 +17,7 @@ public class SnakeView extends BorderPane {
     private Rectangle board;
     private Label scoreLabel = new Label("Score: 0");
     private ArrayList<Rectangle> foodPieces = new ArrayList<>();
+    private ArrayList<Rectangle> bodyParts = new ArrayList<>();
 
     SnakeGame snakeGame = new SnakeGame();
 
@@ -50,7 +51,9 @@ public class SnakeView extends BorderPane {
                 e -> {      
 
             snakeGame.move();
+            snakeGame.follow();
             
+
             eatCheck();
             if (snakeGame.isGameOver()) {
                 timeline.stop();
@@ -59,6 +62,7 @@ public class SnakeView extends BorderPane {
             else {
                 head.setX(snakeGame.getHead().getX());
                 head.setY(snakeGame.getHead().getY());
+                moveBody();
             }
 
         }));
@@ -115,7 +119,19 @@ public class SnakeView extends BorderPane {
 
     // Creates a snake body rectangle after eating food
     private void addBody() {
+        Rectangle bodyPart = new Rectangle(20, 20);
+        bodyPart.setX(snakeGame.getNewBody().getX());
+        bodyPart.setY(snakeGame.getNewBody().getY());
+        getChildren().add(bodyPart);
+        bodyParts.add(bodyPart);
+    }
 
+    private void moveBody() {
+        for (int i = 0; i < bodyParts.size(); ++i) {
+            Rectangle movingBody = bodyParts.get(i);
+            movingBody.setX(snakeGame.getBody(i).getX());
+            movingBody.setY(snakeGame.getBody(i).getY());
+        }
     }
 
     // Places a design on the label

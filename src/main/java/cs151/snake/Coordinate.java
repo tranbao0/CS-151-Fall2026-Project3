@@ -5,6 +5,7 @@ public class Coordinate {
     private int y;
     private int prevX;
     private int prevY;
+    private Coordinate frontBody;
 
     public Coordinate(int x, int y) {
         this.x = x;
@@ -12,13 +13,16 @@ public class Coordinate {
     }
 
     public void setX(int x) {
-        prevX = this.x;
         this.x = x;
     }
 
     public void setY(int y) {
-        prevY = this.y;
         this.y = y;
+    }
+
+    public void updatePrev() {
+        prevX = this.x;
+        prevY = this.y;
     }
 
     public int getX() {
@@ -35,6 +39,14 @@ public class Coordinate {
 
     public int getPrevY() {
         return prevY;
+    }
+
+    public void setFrontBody(Coordinate bodyPart) {
+        frontBody = bodyPart;
+    }
+
+    public Coordinate getFrontBody() {
+        return frontBody;
     }
     
 }

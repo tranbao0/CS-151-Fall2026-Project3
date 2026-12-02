@@ -5,8 +5,10 @@ import java.util.Random;
 public class SnakeGame {
 
     private Coordinate head;
+    private Coordinate front;
     private Direction direction;
     private ArrayList<Coordinate> foodList = new ArrayList<>();
+    private ArrayList<Coordinate> bodyList = new ArrayList<>();
     private boolean eating;
     private int eatenFood;
     private int score;
@@ -17,11 +19,11 @@ public class SnakeGame {
     public SnakeGame() {
         head = new Coordinate(400, 200);
         direction = Direction.RIGHT;
-
     }
 
+    // Moves the snake head in chosen direction
     public void move() {
-
+        head.updatePrev();
         switch (direction) {
             case UP:
                 head.setY(head.getY() - 20);
@@ -38,18 +40,42 @@ public class SnakeGame {
         }
         foodCheck();
         collisionCheck();
+        bodyCollisionCheck();
         if (gameOver) {
             return;
+        }
+    }
+
+    // Gets each body part to follow the movement of the one in front
+    public void follow() {
+        for (int i = 0; i < bodyList.size(); ++i) {
+            Coordinate movingBody = bodyList.get(i);
+            front = movingBody.getFrontBody();
+            movingBody.updatePrev();
+            movingBody.setX(front.getPrevX());
+            movingBody.setY(front.getPrevY());
         }
     }
 
     // Checks if snake head hits the border wall
     public void collisionCheck() {
         if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 580) {
-            gameOver = true;
-            System.out.println("Game Over");
-            System.out.println("Collided at x: " + head.getX() + ", y: " + head.getY());
+            gameOver();
         }
+    }
+
+    public void bodyCollisionCheck() {
+        for (Coordinate bodyPart : bodyList) {
+            if (head.getX() == bodyPart.getX() && head.getY() == bodyPart.getY()) {
+                gameOver();
+            }
+        }
+    }
+
+    public void gameOver() {
+        gameOver = true;
+        System.out.println("Game Over");
+        System.out.println("Collided at x: " + head.getX() + ", y: " + head.getY());
     }
 
     // Checks if the snake head is on a piece of food. If so, eats the food
@@ -90,9 +116,17 @@ public class SnakeGame {
         }
     }
 
-    // Creates another snake body coordinate after eating food
+    // Creates a snake body coordinate after eating food
     public void createBodyPart() {
-        
+        if (bodyList.isEmpty()) {
+            front = head;
+        }
+        else {
+            front = bodyList.getLast();
+        }
+        Coordinate newBody = new Coordinate(front.getPrevX(), front.getPrevY());
+        newBody.setFrontBody(front);
+        bodyList.add(newBody);
     }
 
     // Checks if a new food piece is on the snake or another food piece
@@ -103,6 +137,11 @@ public class SnakeGame {
             }
             else if (food.getX() == head.getX() && food.getY() == head.getY()) {
                 return true;
+            }
+            for (Coordinate body : bodyList) {
+                if (food.getX() == body.getX() && food.getY() == body.getY()) {
+                    return true;
+                }
             }
         }
         return false;
@@ -143,6 +182,14 @@ public class SnakeGame {
 
     public int getScore() {
         return score;
+    }
+
+    public Coordinate getNewBody() {
+        return bodyList.getLast();
+    }
+
+    public Coordinate getBody(int index) {
+        return bodyList.get(index);
     }
     
 }
