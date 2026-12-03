@@ -16,25 +16,29 @@ public class SnakeView extends BorderPane {
     private Rectangle head;
     private Rectangle board;
     private Label scoreLabel = new Label("Score: 0");
+    private Label pauseLabel = new Label("Snake Game is paused.");
+    private Label gameLabel = new Label("");
     private ArrayList<Rectangle> foodPieces = new ArrayList<>();
     private ArrayList<Rectangle> bodyParts = new ArrayList<>();
-
-    SnakeGame snakeGame = new SnakeGame();
+    private SnakeGame snakeGame = new SnakeGame();
+    private Timeline timeline;
+    private boolean inPlay;
 
     // Creates the snake game scene
     public SnakeView() {
-        styleLabel();
-
         // Game Board (X: 200 to 760, Y: 20 to 560)
         createBoard();
+        styleLabel();
+        pauseDisplay();
 
-        // Snake Head
+        // Creates a Snake Head
         head = new Rectangle(20, 20);
         head.setX(snakeGame.getHead().getX());
         head.setY(snakeGame.getHead().getY());
         getChildren().add(head);
 
-        // Food pieces
+        // Creates initial Food pieces
+
         for (int i = 0; i < 5; ++i) {
             snakeGame.createFood();
         }
@@ -43,31 +47,8 @@ public class SnakeView extends BorderPane {
         }
 
 
-        // Automatic movement of Snake
-        Timeline timeline = new Timeline();
-        timeline.getKeyFrames().add(
-            new KeyFrame(
-                Duration.seconds(0.5),
-                e -> {      
-
-            snakeGame.move();
-            snakeGame.follow();
-            
-
-            eatCheck();
-            if (snakeGame.isGameOver()) {
-                timeline.stop();
-                scoreLabel.setText("Game Over! Final Score: " + scoreLabel.getText().substring(7));
-            }
-            else {
-                head.setX(snakeGame.getHead().getX());
-                head.setY(snakeGame.getHead().getY());
-                moveBody();
-            }
-
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);
-        timeline.play();
+        // Creates automatic movement of Snake, collision checks and food eating checks
+        createTimeline();
 
         // Allows user key input to change direction
         setFocusTraversable(true);
@@ -86,6 +67,14 @@ public class SnakeView extends BorderPane {
                 case RIGHT:
                     snakeGame.setDirection(Direction.RIGHT);
                     break;
+                case ESCAPE:
+                    pauseGame();
+                    break;
+                case R:
+                    if (snakeGame.isGameOver()) {
+                        restartGame();
+                    }
+                    break;
                 default:
                     break;
             }
@@ -94,13 +83,40 @@ public class SnakeView extends BorderPane {
     }
 
     // Creates a visual food rectangle on the game board
-    public void createFoodBlock(int foodNum) {
+    private void createFoodBlock(int foodNum) {
         Rectangle food = new Rectangle(20, 20);
         food.setFill(Color.GREEN);
         food.setX(snakeGame.getFoodNum(foodNum).getX());
         food.setY(snakeGame.getFoodNum(foodNum).getY());
         foodPieces.add(food);
         getChildren().add(food);
+    }
+
+    private void createTimeline() {
+        timeline = new Timeline();
+        timeline.getKeyFrames().add(
+            new KeyFrame(
+                Duration.seconds(0.5),
+                e -> {      
+
+            snakeGame.move();
+            snakeGame.follow();
+
+            eatCheck();
+            if (snakeGame.isGameOver()) {
+                timeline.stop();
+                displayGameOver();
+            }
+            else {
+                head.setX(snakeGame.getHead().getX());
+                head.setY(snakeGame.getHead().getY());
+                moveBody();
+            }
+
+        }));
+        timeline.setCycleCount(Timeline.INDEFINITE);
+        timeline.play();
+        inPlay = true;
     }
 
     // If food was eaten, removes food rectangle from scene and scene list, then creates a new food rectangle
@@ -134,19 +150,17 @@ public class SnakeView extends BorderPane {
         }
     }
 
-    // Places a design on the label
-    private void styleLabel() {
-        setLeft(scoreLabel);
-        setAlignment(scoreLabel, Pos.CENTER_LEFT);
-        scoreLabel.setTranslateX(30);
-        scoreLabel.setStyle(
-            "-fx-font-size: 20px;" +
-            "-fx-font-family: Arial" +
-            "-fx-background-color: #DDE7E8;" +
-            "-fx-border-color: #8DB2CC;" +
-            "-fx-border-width: 2px;" +
-            "-fx-padding: 8px;"
-        );
+    private void pauseGame() {
+        if (inPlay) {
+            timeline.pause();
+            pauseLabel.setVisible(true);
+            inPlay = false;
+        }
+        else {
+            timeline.play();
+            pauseLabel.setVisible(false);
+            inPlay = true;
+        }
     }
 
     private void createBoard() {
@@ -159,10 +173,47 @@ public class SnakeView extends BorderPane {
         getChildren().add(board);
     }
 
+    // Places a design on the label
+    private void styleLabel() {
+        setLeft(scoreLabel);
+        setAlignment(scoreLabel, Pos.CENTER_LEFT);
+        scoreLabel.setTranslateX(30);
+        scoreLabel.setStyle(
+            "-fx-font-size: 20px;" +
+            "-fx-font-family: Arial;" +
+            "-fx-background-color: #DDE7E8;" +
+            "-fx-border-color: #8DB2CC;" +
+            "-fx-border-width: 2px;" +
+            "-fx-padding: 8px;"
+        );
+    }
+
     // Updates the score when eating food
     private void updateScore() {
         scoreLabel = new Label("Score: " + snakeGame.getScore());
         styleLabel();
+    }
+
+    private void displayGameOver() {
+        gameLabel.setText("Game Over! Final Score: " + scoreLabel.getText().substring(7) + "\nPress R to play again.");
+        setCenter(gameLabel);
+    }
+
+    private void restartGame() {
+        snakeGame = new SnakeGame();
+    }
+
+    private void pauseDisplay() {
+        setCenter(pauseLabel);
+        pauseLabel.setStyle(
+            "-fx-font-size: 50px;" +
+            "-fx-font-family: Arial;" +
+            "-fx-background-color: #DDE7E8;" +
+            "-fx-border-color: #8DB2CC;" +
+            "-fx-border-width: 2px;" +
+            "-fx-padding: 8px;"
+        );
+        pauseLabel.setVisible(false);
     }
 
 }

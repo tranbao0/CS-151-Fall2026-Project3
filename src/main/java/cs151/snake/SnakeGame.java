@@ -11,7 +11,7 @@ public class SnakeGame {
     private ArrayList<Coordinate> bodyList = new ArrayList<>();
     private boolean eating;
     private int eatenFood;
-    private int score;
+    private static int score;
     private boolean gameOver;
     private Random random = new Random();
 
