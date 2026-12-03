@@ -29,7 +29,7 @@ public class SnakeView extends BorderPane {
         // Game Board (X: 200 to 760, Y: 20 to 560)
         createBoard();
         styleLabel();
-        pauseDisplay();
+        createPauseDisplay();
 
         // Creates a Snake Head
         head = new Rectangle(20, 20);
@@ -38,14 +38,7 @@ public class SnakeView extends BorderPane {
         getChildren().add(head);
 
         // Creates initial Food pieces
-
-        for (int i = 0; i < 5; ++i) {
-            snakeGame.createFood();
-        }
-        for (int j = 0; j < snakeGame.getFoodListSize(); ++j) {
-            createFoodBlock(j);
-        }
-
+        spawnFood(5);
 
         // Creates automatic movement of Snake, collision checks and food eating checks
         createTimeline();
@@ -80,6 +73,38 @@ public class SnakeView extends BorderPane {
             }
         });
 
+    }
+
+    private void restartGame() {
+        foodPieces.clear();
+        bodyParts.clear();
+        setCenter(null);
+
+        snakeGame = new SnakeGame();
+        getChildren().clear();
+        createBoard();
+        updateScore();
+        createPauseDisplay();
+
+        // Creates a Snake Head
+        head = new Rectangle(20, 20);
+        head.setX(snakeGame.getHead().getX());
+        head.setY(snakeGame.getHead().getY());
+        getChildren().add(head);
+
+        // Creates initial Food pieces
+        spawnFood(5);
+
+        createTimeline();
+    }
+
+    private void spawnFood(int amount) {
+        for (int i = 0; i < amount; ++i) {
+            snakeGame.createFood();
+        }
+        for (int j = 0; j < snakeGame.getFoodListSize(); ++j) {
+            createFoodBlock(j);
+        }
     }
 
     // Creates a visual food rectangle on the game board
@@ -190,21 +215,28 @@ public class SnakeView extends BorderPane {
 
     // Updates the score when eating food
     private void updateScore() {
-        scoreLabel = new Label("Score: " + snakeGame.getScore());
+        scoreLabel = new Label("Score: " + snakeGame.getScore() + "\nHigh Score: " + snakeGame.getHighScore());
         styleLabel();
     }
 
     private void displayGameOver() {
-        gameLabel.setText("Game Over! Final Score: " + scoreLabel.getText().substring(7) + "\nPress R to play again.");
+        gameLabel.setText("Game Over! Final Score: " + snakeGame.getScore() + "\nPress R to play again.");
+        gameLabel.setViewOrder(-1);
+        gameLabel.setStyle(
+            "-fx-font-size: 50px;" +
+            "-fx-font-family: Arial;" +
+            "-fx-background-color: #DDE7E8;" +
+            "-fx-border-color: #8DB2CC;" +
+            "-fx-border-width: 2px;" +
+            "-fx-padding: 8px;"
+        );
+        gameLabel.setTranslateX(-50);
         setCenter(gameLabel);
     }
 
-    private void restartGame() {
-        snakeGame = new SnakeGame();
-    }
-
-    private void pauseDisplay() {
+    private void createPauseDisplay() {
         setCenter(pauseLabel);
+        pauseLabel.setViewOrder(-1);
         pauseLabel.setStyle(
             "-fx-font-size: 50px;" +
             "-fx-font-family: Arial;" +
@@ -213,6 +245,7 @@ public class SnakeView extends BorderPane {
             "-fx-border-width: 2px;" +
             "-fx-padding: 8px;"
         );
+        pauseLabel.setTranslateX(-50);
         pauseLabel.setVisible(false);
     }
 
