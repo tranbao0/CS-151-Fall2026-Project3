@@ -1,6 +1,7 @@
 package cs151.manager.menu;
 
 import cs151.ui.Zine;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,12 @@ public final class MainMenuView extends Pane {
     private final CompactStamp scoresStamp = new CompactStamp("scores-stamp", "UNREADABLE", false);
     private final Map<String, Button> gameButtons = new LinkedHashMap<>();
     private final Map<String, CompactStamp> tileStamps = new LinkedHashMap<>();
+    private final List<Node> entranceTiles = new ArrayList<>();
+    private final List<Runnable> tileMotionSyncs = new ArrayList<>();
+    private final Map<Node, Double> restEntranceOpacity = new LinkedHashMap<>();
+    private Pane scoresCardWrap;
+    private Rectangle scoresHighlight;
+    private Timeline entranceAnimation;
     private Consumer<String> onGameSelected = gameId -> {};
 
     public record ScoreRow(String player, String gameTitle, int score) {
@@ -101,8 +108,104 @@ public final class MainMenuView extends Pane {
         return gameButtons.get(gameId);
     }
 
+    public void playEntrance(double delayMs) {
+        stopEntrance();
+        applyCss();
+        layout();
+
+        restEntranceOpacity.clear();
+        double cardOpacity = scoresCardWrap.getOpacity();
+        restEntranceOpacity.put(scoresCardWrap, cardOpacity);
+
+        List<KeyFrame> frames = new ArrayList<>();
+
+        scoresCardWrap.setOpacity(0);
+        scoresCardWrap.setTranslateY(16);
+        if (delayMs > 0) {
+            frames.add(new KeyFrame(Duration.millis(delayMs),
+                    new KeyValue(scoresCardWrap.opacityProperty(), 0),
+                    new KeyValue(scoresCardWrap.translateYProperty(), 16)));
+        }
+        frames.add(new KeyFrame(Duration.millis(delayMs + 190),
+                new KeyValue(scoresCardWrap.opacityProperty(), cardOpacity, EASE_OUT),
+                new KeyValue(scoresCardWrap.translateYProperty(), 0, EASE_OUT)));
+
+        Rectangle hlClip = new Rectangle(0, -4, 0, scoresHighlight.getHeight() + 8);
+        scoresHighlight.setClip(hlClip);
+        double hlStart = delayMs + 95;
+        frames.add(new KeyFrame(Duration.millis(hlStart),
+                new KeyValue(hlClip.widthProperty(), 0)));
+        frames.add(new KeyFrame(Duration.millis(hlStart + 185),
+                new KeyValue(hlClip.widthProperty(), scoresHighlight.getWidth(), EASE_OUT)));
+
+        for (int i = 0; i < entranceTiles.size(); i++) {
+            Node tile = entranceTiles.get(i);
+            double tileOpacity = tile.getOpacity();
+            restEntranceOpacity.put(tile, tileOpacity);
+            tile.setOpacity(0);
+            tile.setTranslateY(16);
+            double start = delayMs + 30 + i * 38;
+            frames.add(new KeyFrame(Duration.millis(start),
+                    new KeyValue(tile.opacityProperty(), 0),
+                    new KeyValue(tile.translateYProperty(), 16)));
+            frames.add(new KeyFrame(Duration.millis(start + 180),
+                    new KeyValue(tile.opacityProperty(), tileOpacity, EASE_OUT),
+                    new KeyValue(tile.translateYProperty(), 0, EASE_OUT)));
+        }
+
+        List<Node> rows = scoreRows.getChildren();
+        for (int i = 0; i < rows.size(); i++) {
+            Node row = rows.get(i);
+            double rowOpacity = row.getOpacity();
+            restEntranceOpacity.put(row, rowOpacity);
+            row.setOpacity(0);
+            row.setTranslateX(-8);
+            double start = delayMs + 65 + i * 26;
+            frames.add(new KeyFrame(Duration.millis(start),
+                    new KeyValue(row.opacityProperty(), 0),
+                    new KeyValue(row.translateXProperty(), -8)));
+            frames.add(new KeyFrame(Duration.millis(start + 140),
+                    new KeyValue(row.opacityProperty(), rowOpacity, EASE_OUT),
+                    new KeyValue(row.translateXProperty(), 0, EASE_OUT)));
+        }
+
+        entranceAnimation = new Timeline(frames.toArray(new KeyFrame[0]));
+        entranceAnimation.setOnFinished(event -> {
+            entranceAnimation = null;
+            resetEntranceNodes();
+            for (Runnable sync : tileMotionSyncs) {
+                sync.run();
+            }
+        });
+        entranceAnimation.play();
+    }
+
+    public void stopEntrance() {
+        if (entranceAnimation == null) {
+            return;
+        }
+        entranceAnimation.stop();
+        entranceAnimation = null;
+        resetEntranceNodes();
+    }
+
+    private void resetEntranceNodes() {
+        scoresCardWrap.setOpacity(restEntranceOpacity.getOrDefault(scoresCardWrap, scoresCardWrap.getOpacity()));
+        scoresCardWrap.setTranslateY(0);
+        scoresHighlight.setClip(null);
+        for (Node tile : entranceTiles) {
+            tile.setOpacity(restEntranceOpacity.getOrDefault(tile, tile.getOpacity()));
+            tile.setTranslateY(0);
+        }
+        for (Node row : scoreRows.getChildren()) {
+            row.setOpacity(restEntranceOpacity.getOrDefault(row, row.getOpacity()));
+            row.setTranslateX(0);
+        }
+    }
+
     private void buildScoresCard() {
         Pane cardWrap = new Pane();
+        scoresCardWrap = cardWrap;
         cardWrap.setId("scores-card-wrap");
         place(this, cardWrap, 46, 54, CARD_WIDTH, CARD_HEIGHT);
         cardWrap.setRotate(-1.2);
@@ -119,6 +222,7 @@ public final class MainMenuView extends Pane {
         StackPane headingBox = new StackPane();
         headingBox.setAlignment(Pos.BOTTOM_LEFT);
         Rectangle highlight = new Rectangle(216, 14);
+        scoresHighlight = highlight;
         highlight.getStyleClass().add("scores-highlight");
         highlight.setTranslateX(-6);
         highlight.setTranslateY(-2);
@@ -175,6 +279,7 @@ public final class MainMenuView extends Pane {
         emptySlot.setMouseTransparent(true);
         emptySlot.setRotate(-0.8);
         place(grid, emptySlot, TILE_WIDTH + TILE_GAP, TILE_HEIGHT + TILE_GAP, TILE_WIDTH, TILE_HEIGHT);
+        entranceTiles.add(emptySlot);
     }
 
     private void addTile(Pane grid, String gameId, String labelText, String colorClass,
@@ -208,11 +313,18 @@ public final class MainMenuView extends Pane {
         place(grid, button, x, y, TILE_WIDTH, TILE_HEIGHT);
         gameButtons.put(gameId, button);
         tileStamps.put(gameId, stamp);
+        entranceTiles.add(button);
     }
 
-    private static void wireTileMotion(Button button, DropShadow shadow, double baseAngle) {
+    private void wireTileMotion(Button button, DropShadow shadow, double baseAngle) {
         Timeline[] motion = new Timeline[1];
         Runnable sync = () -> {
+            if (entranceAnimation != null) {
+                if (!button.isPressed()) {
+                    return;
+                }
+                stopEntrance();
+            }
             if (motion[0] != null) {
                 motion[0].stop();
                 motion[0] = null;
@@ -237,6 +349,7 @@ public final class MainMenuView extends Pane {
                     new KeyValue(shadow.offsetYProperty(), targetShadow, EASE_OUT)));
             motion[0].play();
         };
+        tileMotionSyncs.add(sync);
         button.hoverProperty().addListener((observable, oldVal, newVal) -> sync.run());
         button.pressedProperty().addListener((observable, oldVal, newVal) -> sync.run());
     }
