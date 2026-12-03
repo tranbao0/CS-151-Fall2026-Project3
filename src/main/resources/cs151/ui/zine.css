@@ -122,6 +122,11 @@
     -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 2, 2);
 }
 
+.toolbar-button-muted {
+    -fx-background-color: #e6e6e6;
+    -fx-text-fill: #555555;
+}
+
 .scores-title {
     -fx-font-family: "Archivo Black";
     -fx-font-size: 24px;

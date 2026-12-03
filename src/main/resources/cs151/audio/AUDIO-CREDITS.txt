@@ -1,0 +1,6 @@
+Background music tracks by PeriTune (https://peritune.com/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / PeriTune Terms of Use:
+
+- menu.mp3: "Gentle Brew" (https://peritune.com/music/Peritune_Gentle_Brew.mp3)
+- blackjack.mp3: "Lollipop Lane" (https://peritune.com/music/Peritune_Lollipop_Lane.mp3)
+- snake.mp3: "Radiant Sunshine" (https://peritune.com/music/Peritune_Radiant_Sunshine.mp3)
+- connect-four.mp3: "Sugar Sprinkle" (https://peritune.com/music/PeriTune_Sugar_Sprinkle.mp3)

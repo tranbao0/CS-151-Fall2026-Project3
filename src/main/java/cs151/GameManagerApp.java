@@ -3,6 +3,8 @@ package cs151;
 import cs151.manager.accounts.AccountService;
 import cs151.manager.accounts.FileAccountStore;
 import cs151.manager.accounts.Username;
+import cs151.manager.audio.MusicPlayer;
+import cs151.manager.audio.MusicTrack;
 import cs151.manager.games.Game;
 import cs151.manager.login.LoginController;
 import cs151.manager.login.LoginView;
@@ -26,6 +28,7 @@ import javafx.stage.Stage;
 public class GameManagerApp extends Application {
     private AccountService accounts;
     private MenuController menuController;
+    private MusicPlayer musicPlayer;
     private Scene scene;
     private Username currentPlayer;
 
@@ -35,12 +38,16 @@ public class GameManagerApp extends Application {
         accounts = new AccountService(new FileAccountStore(Path.of("user_accounts.txt")));
         HighScoreService scores = new HighScoreService(new FileHighScoreStore(Path.of("high_scores.txt")));
         menuController = new MenuController(scores, registeredGames());
+        musicPlayer = new MusicPlayer();
 
         scene = new Scene(createLoginRoot(), Zine.PAGE_WIDTH, Zine.PAGE_HEIGHT);
         scene.getStylesheets().add(Zine.stylesheet());
         stage.setScene(scene);
         stage.setTitle("Some Classic Games");
-        stage.setOnCloseRequest(event -> menuController.stopActiveGame());
+        stage.setOnCloseRequest(event -> {
+            menuController.stopActiveGame();
+            musicPlayer.stop();
+        });
         stage.show();
         // The window size includes the title bar and frame, so the minimum is read after show.
         stage.setMinWidth(stage.getWidth());
@@ -62,10 +69,12 @@ public class GameManagerApp extends Application {
     private void showMainMenu(Username player) {
         currentPlayer = player;
         menuController.stopActiveGame();
+        musicPlayer.play(MusicTrack.MENU);
 
         ToolbarView toolbar = new ToolbarView();
         toolbar.setPlayerName(player.displayName());
         toolbar.setOnMenu(true);
+        toolbar.setMuted(musicPlayer.isMuted());
 
         MainMenuView menu = new MainMenuView();
         loadScoresInto(menu);
@@ -77,14 +86,17 @@ public class GameManagerApp extends Application {
 
         toolbar.getMenuButton().setOnAction(event -> {
             menuController.stopActiveGame();
+            musicPlayer.play(MusicTrack.MENU);
             toolbar.clearError();
             toolbar.setOnMenu(true);
             loadScoresInto(menu);
             content.getChildren().setAll(menu);
             menu.requestFocus();
         });
+        toolbar.getMusicButton().setOnAction(event -> toolbar.setMuted(musicPlayer.toggleMute()));
         toolbar.getLogoutButton().setOnAction(event -> {
             menuController.stopActiveGame();
+            musicPlayer.stop();
             currentPlayer = null;
             scene.setRoot(createLoginRoot());
         });
@@ -95,6 +107,7 @@ public class GameManagerApp extends Application {
             }
             toolbar.clearError();
             Parent gameView = menuController.startGame(gameId, currentPlayer, toolbar::showError);
+            musicPlayer.playForGame(gameId);
             toolbar.setOnMenu(false);
             content.getChildren().setAll(gameView);
             gameView.requestFocus();
