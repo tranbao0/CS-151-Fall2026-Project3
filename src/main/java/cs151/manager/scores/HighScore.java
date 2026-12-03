@@ -12,7 +12,7 @@ public record HighScore(Username player, String gameId, int score) {
         validateGameId(gameId);
     }
 
-    static void validateGameId(String gameId) {
+    public static void validateGameId(String gameId) {
         if (!GAME_ID.matcher(Objects.requireNonNull(gameId)).matches()) {
             throw new IllegalArgumentException("Invalid game id.");
         }
