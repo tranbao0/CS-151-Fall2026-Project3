@@ -11,6 +11,7 @@ public class SnakeGame {
     private ArrayList<Coordinate> bodyList = new ArrayList<>();
     private boolean eating;
     private int eatenFood;
+    private static int highScore;
     private int score;
     private boolean gameOver;
     private Random random = new Random();
@@ -59,7 +60,7 @@ public class SnakeGame {
 
     // Checks if snake head hits the border wall
     public void collisionCheck() {
-        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 580) {
+        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 560) {
             gameOver();
         }
     }
@@ -97,6 +98,9 @@ public class SnakeGame {
         createFood();
         eating = true;
         ++score;
+        if (score > highScore) {
+            highScore = score;
+        }
         createBodyPart();
     }
 
@@ -182,6 +186,10 @@ public class SnakeGame {
 
     public int getScore() {
         return score;
+    }
+
+    public int getHighScore() {
+        return highScore;
     }
 
     public Coordinate getNewBody() {
