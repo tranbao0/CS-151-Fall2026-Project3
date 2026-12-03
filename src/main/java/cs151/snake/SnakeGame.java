@@ -22,7 +22,7 @@ public class SnakeGame {
         direction = Direction.RIGHT;
     }
 
-    // Moves the snake head in chosen direction
+    // Moves the snake head in chosen direction and does gameplay checks
     public void move() {
         head.updatePrev();
         switch (direction) {
@@ -58,52 +58,6 @@ public class SnakeGame {
         }
     }
 
-    // Checks if snake head hits the border wall
-    public void collisionCheck() {
-        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 560) {
-            gameOver();
-        }
-    }
-
-    public void bodyCollisionCheck() {
-        for (Coordinate bodyPart : bodyList) {
-            if (head.getX() == bodyPart.getX() && head.getY() == bodyPart.getY()) {
-                gameOver();
-            }
-        }
-    }
-
-    public void gameOver() {
-        gameOver = true;
-        System.out.println("Game Over");
-        System.out.println("Collided at x: " + head.getX() + ", y: " + head.getY());
-    }
-
-    // Checks if the snake head is on a piece of food. If so, eats the food
-    public void foodCheck() {
-        int count = 0;
-        for (Coordinate foodPiece : foodList) {
-            if (head.getX() == foodPiece.getX() && head.getY() == foodPiece.getY()) {
-                eatenFood = count;
-                eatFood(count);
-                return;
-            }
-            count++;
-        }
-    }
-
-    // Removes food from food list, creates another food coordinate in game, and adds +1 score
-    public void eatFood(int count) {
-        foodList.remove(count);
-        createFood();
-        eating = true;
-        ++score;
-        if (score > highScore) {
-            highScore = score;
-        }
-        createBodyPart();
-    }
-
     // Creates a random food coordinate, adds it to the food list
     public void createFood() {
         int randomX;
@@ -120,8 +74,49 @@ public class SnakeGame {
         }
     }
 
+    // Checks if snake head hits the border wall
+    private void collisionCheck() {
+        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 560) {
+            gameOver();
+        }
+    }
+
+    // Checks if snake head hits a body part
+    private void bodyCollisionCheck() {
+        for (Coordinate bodyPart : bodyList) {
+            if (head.getX() == bodyPart.getX() && head.getY() == bodyPart.getY()) {
+                gameOver();
+            }
+        }
+    }
+
+    // Checks if the snake head is on a piece of food. If so, eats the food
+    private void foodCheck() {
+        int count = 0;
+        for (Coordinate foodPiece : foodList) {
+            if (head.getX() == foodPiece.getX() && head.getY() == foodPiece.getY()) {
+                eatenFood = count;
+                eatFood(count);
+                return;
+            }
+            count++;
+        }
+    }
+
+    // Removes food from food list, creates another food coordinate in game, and adds +1 score
+    private void eatFood(int count) {
+        foodList.remove(count);
+        createFood();
+        eating = true;
+        ++score;
+        if (score > highScore) {
+            highScore = score;
+        }
+        createBodyPart();
+    }
+
     // Creates a snake body coordinate after eating food
-    public void createBodyPart() {
+    private void createBodyPart() {
         if (bodyList.isEmpty()) {
             front = head;
         }
@@ -133,8 +128,14 @@ public class SnakeGame {
         bodyList.add(newBody);
     }
 
+    private void gameOver() {
+        gameOver = true;
+        System.out.println("Game Over");
+        System.out.println("Collided at x: " + head.getX() + ", y: " + head.getY());
+    }
+
     // Checks if a new food piece is on the snake or another food piece
-    public boolean checkDuplicate(Coordinate food) {
+    private boolean checkDuplicate(Coordinate food) {
         for (Coordinate foodPiece : foodList) {
             if (food.getX() == foodPiece.getX() && food.getY() == foodPiece.getY()) {
                 return true;
