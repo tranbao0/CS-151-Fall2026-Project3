@@ -118,6 +118,8 @@ public class ConnectFourGame {
     public void handleClick(MouseEvent e, int col){ // since this is Click, it will have to be mousePlayer
         if (mousePlayer){
             move(col);
+            stackPanes[col].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;"); // to unhighlight, else it stays highlighted even after move (when switch happens)
+
         }
     }
 
@@ -136,6 +138,7 @@ public class ConnectFourGame {
             int row = loc[0];
             int column = loc[1];
             cells[row][column].setFill(color);
+            stackPanes[col].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;"); // to unhighlight, else it stays highlighted even after move (when switch happens)
             
             if (game.getWinner() == curPlayer){
             
@@ -155,6 +158,10 @@ public class ConnectFourGame {
             }
             mousePlayer = !mousePlayer;
             changeLabel(mousePlayer);
+
+
+
+
         }
         return;
 
@@ -187,6 +194,8 @@ public class ConnectFourGame {
                     break;
                 case ENTER:
                     move(currentCol);
+                    stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;"); // to unhighlight, else it stays highlighted even after move (when switch happens)
+            
                     break;
 
                 default:
@@ -207,12 +216,14 @@ public class ConnectFourGame {
             if (response.equals("Restart")){
                 // call a method that resets the board and logic
                 reset();
-                // figure out how to save "high scores"? probably just saving number of wins for each player? 
-
+                // figure out how to save "high scores"? probably just saving number of wins for each player?
             }
-            if (response.equals("Exit")){
+            else if (response.equals("Exit")){
                 // Figure out how to get to main page
 
+            }
+            else {
+                reset(); // incase the user clicks x or somehow removes the dialog box, it will just reset anyways
             }
         });
     }
@@ -228,7 +239,7 @@ public class ConnectFourGame {
         mousePlayer = true;
         game.setTie(false);
         game.setWinner(0);
-        label.setText("Connect 4 Game");
+        changeLabel(true);
         game.setWinCols();
         game.setWinRows();
 

@@ -16,11 +16,11 @@ public class GameManagerApp extends Application {
         Zine.loadFonts();
         PaperPane paper = new PaperPane();
         // Coding note: occassionally changes input to another view to test specific game UI
-        //ConnectFourGame connectView = new ConnectFourGame(); // 
-        paper.getChildren().add(new LoginView());
+        ConnectFourGame connectView = new ConnectFourGame(); // 
+        //paper.getChildren().add(new LoginView());
         paper.getChildren().add(connectView.getEntireView()); // 
         Scene scene = new Scene(paper, 960, 600);
-        //scene.setOnKeyPressed(e -> connectView.handleKey(e)); // 
+        scene.setOnKeyPressed(e -> connectView.handleKey(e)); // 
         scene.getStylesheets().add(Zine.stylesheet());
         stage.setScene(scene);
         stage.setTitle("Some Classic Games");
