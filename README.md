@@ -34,7 +34,7 @@ Username rules:
 
 **Installation Instructions:**
 
-Install JDK 25 and set `JAVA_HOME` to the JDK installation directory.
+Install JDK 21 and set `JAVA_HOME` to the JDK installation directory.
 The Maven wrapper downloads Maven 3.9.11 on its first run.
 Maven downloads the JavaFX and JUnit dependencies.
 The first build requires an internet connection.

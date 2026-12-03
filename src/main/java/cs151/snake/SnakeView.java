@@ -11,7 +11,7 @@ import javafx.scene.paint.Color;
 import java.util.ArrayList;
 
 
-public class SnakeView extends BorderPane {
+public final class SnakeView extends BorderPane {
 
     private Rectangle head;
     private Rectangle board;
@@ -75,6 +75,7 @@ public class SnakeView extends BorderPane {
 
     }
 
+    // Restarts the game on a clean slate
     private void restartGame() {
         foodPieces.clear();
         bodyParts.clear();
@@ -98,6 +99,7 @@ public class SnakeView extends BorderPane {
         createTimeline();
     }
 
+    // Spawns specific amount of food pieces
     private void spawnFood(int amount) {
         for (int i = 0; i < amount; ++i) {
             snakeGame.createFood();
@@ -117,6 +119,7 @@ public class SnakeView extends BorderPane {
         getChildren().add(food);
     }
 
+    // Creates a timeline that iterates through the gameplay
     private void createTimeline() {
         timeline = new Timeline();
         timeline.getKeyFrames().add(
@@ -144,7 +147,7 @@ public class SnakeView extends BorderPane {
         inPlay = true;
     }
 
-    // If food was eaten, removes food rectangle from scene and scene list, then creates a new food rectangle
+    // If food was eaten, removes food rectangle from scene replaces with new food piece
     private void eatCheck() {
         if (snakeGame.isEating()) {
             int eatenFoodNum = snakeGame.getEatenFoodNum();
@@ -165,8 +168,10 @@ public class SnakeView extends BorderPane {
         bodyPart.setY(snakeGame.getNewBody().getY());
         getChildren().add(bodyPart);
         bodyParts.add(bodyPart);
+        increaseSpeed();
     }
 
+    // Moves the rest of the body besides the head
     private void moveBody() {
         for (int i = 0; i < bodyParts.size(); ++i) {
             Rectangle movingBody = bodyParts.get(i);
@@ -175,6 +180,30 @@ public class SnakeView extends BorderPane {
         }
     }
 
+    // Increases snake speed upon eating food
+    private void increaseSpeed() {
+        if (timeline.getRate() < 5) {
+            timeline.setRate(timeline.getRate() * 1.03);
+        }
+    }
+
+    // Creates a game over display and shows it
+    private void displayGameOver() {
+        gameLabel.setText("Game Over! Final Score: " + snakeGame.getScore() + "\nPress R to play again.");
+        gameLabel.setViewOrder(-1);
+        gameLabel.setStyle(
+            "-fx-font-size: 50px;" +
+            "-fx-font-family: Arial;" +
+            "-fx-background-color: #DDE7E8;" +
+            "-fx-border-color: #8DB2CC;" +
+            "-fx-border-width: 2px;" +
+            "-fx-padding: 8px;"
+        );
+        gameLabel.setTranslateX(-50);
+        setCenter(gameLabel);
+    }
+
+    // Pauses the game
     private void pauseGame() {
         if (inPlay) {
             timeline.pause();
@@ -188,6 +217,23 @@ public class SnakeView extends BorderPane {
         }
     }
 
+    // Creates a pause display
+    private void createPauseDisplay() {
+        setCenter(pauseLabel);
+        pauseLabel.setViewOrder(-1);
+        pauseLabel.setStyle(
+            "-fx-font-size: 50px;" +
+            "-fx-font-family: Arial;" +
+            "-fx-background-color: #DDE7E8;" +
+            "-fx-border-color: #8DB2CC;" +
+            "-fx-border-width: 2px;" +
+            "-fx-padding: 8px;"
+        );
+        pauseLabel.setTranslateX(-50);
+        pauseLabel.setVisible(false);
+    }
+
+    // Creates the game board
     private void createBoard() {
         board = new Rectangle(200, 20, 560, 560);
         board.setStyle(
@@ -217,36 +263,6 @@ public class SnakeView extends BorderPane {
     private void updateScore() {
         scoreLabel = new Label("Score: " + snakeGame.getScore() + "\nHigh Score: " + snakeGame.getHighScore());
         styleLabel();
-    }
-
-    private void displayGameOver() {
-        gameLabel.setText("Game Over! Final Score: " + snakeGame.getScore() + "\nPress R to play again.");
-        gameLabel.setViewOrder(-1);
-        gameLabel.setStyle(
-            "-fx-font-size: 50px;" +
-            "-fx-font-family: Arial;" +
-            "-fx-background-color: #DDE7E8;" +
-            "-fx-border-color: #8DB2CC;" +
-            "-fx-border-width: 2px;" +
-            "-fx-padding: 8px;"
-        );
-        gameLabel.setTranslateX(-50);
-        setCenter(gameLabel);
-    }
-
-    private void createPauseDisplay() {
-        setCenter(pauseLabel);
-        pauseLabel.setViewOrder(-1);
-        pauseLabel.setStyle(
-            "-fx-font-size: 50px;" +
-            "-fx-font-family: Arial;" +
-            "-fx-background-color: #DDE7E8;" +
-            "-fx-border-color: #8DB2CC;" +
-            "-fx-border-width: 2px;" +
-            "-fx-padding: 8px;"
-        );
-        pauseLabel.setTranslateX(-50);
-        pauseLabel.setVisible(false);
     }
 
 }
