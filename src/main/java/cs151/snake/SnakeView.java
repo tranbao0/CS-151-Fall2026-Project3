@@ -235,7 +235,7 @@ public final class SnakeView extends BorderPane {
 
     // Creates the game board
     private void createBoard() {
-        board = new Rectangle(200, 20, 560, 560);
+        board = new Rectangle(200, 60, 600, 520);
         board.setStyle(
             "-fx-fill: transparent;" + 
             "-fx-stroke: blue;" +
@@ -248,7 +248,7 @@ public final class SnakeView extends BorderPane {
     private void styleLabel() {
         setLeft(scoreLabel);
         setAlignment(scoreLabel, Pos.CENTER_LEFT);
-        scoreLabel.setTranslateX(30);
+        scoreLabel.setTranslateX(20);
         scoreLabel.setStyle(
             "-fx-font-size: 20px;" +
             "-fx-font-family: Arial;" +

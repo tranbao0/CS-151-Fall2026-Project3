@@ -62,8 +62,8 @@ public class SnakeGame {
     public void createFood() {
         int randomX;
         int randomY;
-        randomX = (random.nextInt(28) + 10) * 20;
-        randomY = (random.nextInt(28) + 1) * 20;
+        randomX = (random.nextInt(30) + 10) * 20;
+        randomY = (random.nextInt(26) + 3) * 20;
         Coordinate food = new Coordinate(randomX, randomY);
 
         if (checkDuplicate(food)) {
@@ -76,7 +76,7 @@ public class SnakeGame {
 
     // Checks if snake head hits the border wall
     private void collisionCheck() {
-        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 560) {
+        if (head.getX() < 200 || head.getX() > 780 || head.getY() < 60 || head.getY() > 560) {
             gameOver();
         }
     }
