@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.Label;
 import javafx.scene.shape.Polygon;
+import java.util.Optional;
 
 
 public final class ConnectFourGame {
@@ -236,21 +237,23 @@ public final class ConnectFourGame {
         dialog.setTitle("Game over.");
         dialog.setHeaderText(text);
         dialog.setContentText("Pick an Option");
-        dialog.showAndWait().ifPresent(response -> {
-            if (response.equals("Restart")){
+        Optional<String> result = dialog.showAndWait();
+        if (result.isPresent()) {
+            if (result.get().equals("Restart")){
                 // call a method that resets the board and logic
-                reset();
-                // figure out how to save "high scores"? probably just saving number of wins for each player?
+                    reset();
             }
-            if (response.equals("Exit")){
+            else if (result.get().equals("Exit")){
                 // Figure out how to get to main page
                 //setOnExit(Runnable);
-
             }
-            if (response.isEmpty()){
+            else if (result.isEmpty()){
                 reset(); // incase the user clicks x or somehow removes the dialog box it will be null [Optional.empty()], it will just reset anyways
             }
-        });
+        }
+        else{
+            reset();
+        }
     }
 
     public void reset(){
