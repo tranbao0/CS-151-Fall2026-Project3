@@ -19,6 +19,37 @@
 .tagline { -fx-font-size: 17px; }
 .course { -fx-font-size: 13px; -fx-opacity: 0.6; }
 .coupon { -fx-background-color: #ffffff; -fx-border-color: #1d1d1d; -fx-border-width: 2px; -fx-border-style: segments(7, 5); }
+.stamp {
+    -fx-alignment: center;
+    -fx-snap-to-pixel: false;
+    -fx-spacing: 4px;
+    -fx-border-color: #ff2f74, #ff2f74;
+    -fx-border-width: 4px, 1.5px;
+    -fx-border-insets: 0, 7px;
+    -fx-border-radius: 6px, 3px;
+    -fx-padding: 6px 16px 9px;
+}
+.stamp-word {
+    -fx-alignment: center;
+    -fx-snap-to-pixel: false;
+    -fx-min-height: 46px;
+    -fx-pref-height: 46px;
+    -fx-max-height: 46px;
+}
+.stamp-word Text {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 46px;
+    -fx-fill: #ff2f74;
+}
+.stamp-reason {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-line-spacing: -1.45px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-text-fill: #ff2f74;
+}
 .login-heading { -fx-font-family: "Archivo Black"; -fx-font-size: 26px; }
 .create-link, .create-link:visited { -fx-font-size: 13px; -fx-text-fill: #1d1d1d; -fx-underline: true; -fx-padding: 0 2px; -fx-border-width: 0; }
 .create-link:focused { -fx-background-color: #ffd23f; }
@@ -33,4 +64,207 @@
 .form-hint {
     -fx-font-size: 11px;
     -fx-opacity: 0.55;
+}
+
+.toolbar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #1d1d1d;
+    -fx-border-width: 0 0 2px 0;
+    -fx-padding: 0 28px 0 28px;
+}
+
+.toolbar-player {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.toolbar-error {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-text-fill: #ff2f74;
+}
+
+.toolbar-button {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 13px;
+    -fx-text-fill: #1d1d1d;
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0 2px 2px 0;
+    -fx-border-color: #1d1d1d;
+    -fx-border-width: 2px;
+    -fx-border-radius: 0;
+    -fx-border-insets: 0 2px 2px 0;
+    -fx-padding: 6px 14px 8px 12px;
+    -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 3, 3);
+    -fx-cursor: hand;
+}
+
+.toolbar-button:focused {
+    -fx-underline: true;
+}
+
+.toolbar-button:pressed {
+    -fx-background-insets: 2px 0 0 2px;
+    -fx-border-insets: 2px 0 0 2px;
+    -fx-padding: 8px 12px 6px 14px;
+    -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 1, 1);
+}
+
+.toolbar-button-active,
+.toolbar-button-active:disabled {
+    -fx-background-color: #ffd23f;
+    -fx-opacity: 1.0;
+    -fx-cursor: default;
+    -fx-effect: dropshadow(one-pass-box, #1d1d1d, 0, 1, 2, 2);
+}
+
+.toolbar-button-muted {
+    -fx-background-color: #e6e6e6;
+    -fx-text-fill: #555555;
+}
+
+.scores-title {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 24px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.scores-highlight {
+    -fx-fill: #ffd23f;
+    -fx-opacity: 0.65;
+    -fx-blend-mode: multiply;
+}
+
+.scores-cols {
+    -fx-border-color: #1d1d1d;
+    -fx-border-width: 0 0 2px 0;
+    -fx-padding: 0 0 8px 0;
+}
+
+.scores-col-label {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-opacity: 0.55;
+}
+
+.score-row {
+    -fx-border-color: rgba(29, 29, 29, 0.28);
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-style: segments(4, 4);
+}
+
+.score-row-last,
+.score-row-empty {
+    -fx-border-width: 0;
+}
+
+.score-rank {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 14px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.score-player {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.score-game {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 14px;
+    -fx-text-fill: #1d1d1d;
+    -fx-opacity: 0.78;
+}
+
+.score-pts {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.score-row-empty .score-rank {
+    -fx-opacity: 0.38;
+}
+
+.game-tile {
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+    -fx-border-color: #1d1d1d;
+    -fx-border-width: 2.5px;
+    -fx-border-radius: 0;
+    -fx-border-insets: 0;
+    -fx-cursor: hand;
+}
+
+.game-tile:focused {
+    -fx-border-width: 3.5px;
+}
+
+.tile-blackjack {
+    -fx-background-color: #4fd18b;
+}
+
+.tile-snake {
+    -fx-background-color: #ff4f8b;
+}
+
+.tile-connect-four {
+    -fx-background-color: #ffd23f;
+}
+
+.tile-name {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 19px;
+    -fx-text-fill: #1d1d1d;
+}
+
+.tile-empty {
+    -fx-background-color: rgba(255, 255, 255, 0.45);
+    -fx-border-color: rgba(29, 29, 29, 0.45);
+    -fx-border-width: 2.5px;
+    -fx-border-style: segments(7, 5);
+}
+
+.stamp-compact {
+    -fx-alignment: center;
+    -fx-snap-to-pixel: false;
+    -fx-spacing: 2px;
+    -fx-border-color: #ff2f74, #ff2f74;
+    -fx-border-width: 3px, 1.5px;
+    -fx-border-insets: 0, 5px;
+    -fx-border-radius: 5px, 2px;
+    -fx-padding: 5px 12px 7px;
+}
+
+.stamp-tile {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 5px;
+}
+
+.stamp-compact-word {
+    -fx-alignment: center;
+    -fx-snap-to-pixel: false;
+}
+
+.stamp-compact-word Text {
+    -fx-font-family: "Archivo Black";
+    -fx-font-size: 22px;
+    -fx-fill: #ff2f74;
+}
+
+.stamp-compact-reason {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-text-fill: #ff2f74;
 }

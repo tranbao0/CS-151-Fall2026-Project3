@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
@@ -16,16 +18,19 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.control.*;
+import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Text;
@@ -49,15 +54,27 @@ public final class LoginView extends Pane {
     private final Pane flip = new Pane();
     private final Pane front = new Pane();
     private final Pane back = new Pane();
+    private final DenialStamp frontStamp = new DenialStamp("stamp-front", 210);
+    private final DenialStamp backStamp = new DenialStamp("stamp-back", 223);
+    private boolean targetBack;
     private boolean flipping;
     private final DoubleProperty foldAngle = new SimpleDoubleProperty();
     private final Polygon[] cardEnds = new Polygon[2];
     private final DropShadow[] shadows = new DropShadow[2];
 
+    private static final double CIRCLE_STROKE_LENGTH = 500;
+    private static final Interpolator FORM_EASE = Interpolator.SPLINE(0.33, 1, 0.68, 1);
+
+    private final Pane tilt = new Pane();
     private final SVGPath circle = new SVGPath();
     private final Label star = new Label("*");
     private final Map<Label, Double> baselines = new LinkedHashMap<>();
     private final Map<Label, Polygon[]> highlights = new LinkedHashMap<>();
+    private final Map<Label, Double> restLabelOpacity = new LinkedHashMap<>();
+    private double restTiltOpacity = 1;
+    private double restCircleOpacity = 1;
+    private double restStarOpacity = 1;
+    private Timeline entranceAnimation;
 
     public LoginView() {
         fix(this, Zine.PAGE_WIDTH, Zine.PAGE_HEIGHT);
@@ -84,7 +101,6 @@ public final class LoginView extends Pane {
         place(coupon, couponPaper, 0, 0, 416, 424);
         flip.setId("coupon-flip");
         flip.setRotationAxis(Rotate.Y_AXIS);
-        Pane tilt = new Pane();
         tilt.setId("coupon-tilt");
         place(this, tilt, 474, 82, 416, 424);
         tilt.setRotate(1.5);
@@ -106,6 +122,7 @@ public final class LoginView extends Pane {
         place(front, passwordField, 26, 207, 364, 40);
         loginButton.setId("login-button");
         loginButton.getStyleClass().add("login-button");
+        loginButton.setDefaultButton(true);
         // The pressed face moves inside fixed bounds, so a press near its edge stays on the button.
         loginButton.setPickOnBounds(true);
         place(front, loginButton, 26, 279, 183, 51);
@@ -164,6 +181,8 @@ public final class LoginView extends Pane {
             if (back.isVisible() != rear) {
                 front.setVisible(!rear);
                 back.setVisible(rear);
+                (rear ? loginButton : signupButton).setDefaultButton(false);
+                (rear ? signupButton : loginButton).setDefaultButton(true);
                 (rear ? newUsernameField : usernameField).requestFocus();
             }
         });
@@ -171,6 +190,12 @@ public final class LoginView extends Pane {
         backLink.setOnAction(event -> turn(false));
         front.getChildren().add(scissors("scissors-front"));
         back.getChildren().add(scissors("scissors-back"));
+        front.getChildren().add(frontStamp);
+        back.getChildren().add(backStamp);
+        for (TextField field : List.of(usernameField, passwordField, newUsernameField,
+                newPasswordField, confirmPasswordField)) {
+            field.textProperty().addListener((observable, oldText, newText) -> clearDenial());
+        }
         Pane tapeLayer = new Pane();
         tapeLayer.setId("tape-layer");
         place(tilt, tapeLayer, 0, 0, 416, 424);
@@ -203,11 +228,242 @@ public final class LoginView extends Pane {
         updateTape();
     }
 
-    private void turn(boolean showBack) {
-        if (flipping || back.isVisible() == showBack) {
+    public void deny(String reason) {
+        DenialStamp stamp = targetBack ? backStamp : frontStamp;
+        DenialStamp other = targetBack ? frontStamp : backStamp;
+        other.hide();
+        stamp.slam(reason);
+    }
+
+    public void clearDenial() {
+        frontStamp.fade();
+        backStamp.fade();
+    }
+
+    public void playEntrance(double delayMs) {
+        stopEntrance();
+        applyCss();
+        layout();
+
+        restTiltOpacity = tilt.getOpacity();
+        restCircleOpacity = circle.getOpacity();
+        restStarOpacity = star.getOpacity();
+        restLabelOpacity.clear();
+        for (Label label : baselines.keySet()) {
+            restLabelOpacity.put(label, label.getOpacity());
+        }
+
+        List<KeyFrame> frames = new ArrayList<>();
+
+        tilt.setOpacity(0);
+        tilt.setTranslateY(14);
+        if (delayMs > 0) {
+            frames.add(new KeyFrame(Duration.millis(delayMs),
+                    new KeyValue(tilt.opacityProperty(), 0),
+                    new KeyValue(tilt.translateYProperty(), 14)));
+        }
+        frames.add(new KeyFrame(Duration.millis(delayMs + 210),
+                new KeyValue(tilt.opacityProperty(), restTiltOpacity, FORM_EASE),
+                new KeyValue(tilt.translateYProperty(), 0, FORM_EASE)));
+
+        int labelIndex = 0;
+        for (Label label : baselines.keySet()) {
+            double targetOpacity = restLabelOpacity.get(label);
+            label.setOpacity(0);
+            label.setTranslateY(10);
+            double start = delayMs + labelIndex * 30;
+            frames.add(new KeyFrame(Duration.millis(start),
+                    new KeyValue(label.opacityProperty(), 0),
+                    new KeyValue(label.translateYProperty(), 10)));
+            frames.add(new KeyFrame(Duration.millis(start + 150),
+                    new KeyValue(label.opacityProperty(), targetOpacity, FORM_EASE),
+                    new KeyValue(label.translateYProperty(), 0, FORM_EASE)));
+            labelIndex++;
+        }
+
+        int wordIndex = 0;
+        for (Polygon[] passes : highlights.values()) {
+            for (int p = 0; p < passes.length; p++) {
+                Polygon pass = passes[p];
+                var bounds = pass.getBoundsInLocal();
+                double fullWidth = bounds.getWidth() + 8;
+                Rectangle clip = new Rectangle(bounds.getMinX() - 4, bounds.getMinY() - 4,
+                        0, bounds.getHeight() + 8);
+                pass.setClip(clip);
+                double start = delayMs + 115 + wordIndex * 105 + p * 48;
+                frames.add(new KeyFrame(Duration.millis(start),
+                        new KeyValue(clip.widthProperty(), 0)));
+                frames.add(new KeyFrame(Duration.millis(start + 185),
+                        new KeyValue(clip.widthProperty(), fullWidth, FORM_EASE)));
+            }
+            wordIndex++;
+        }
+
+        circle.getStrokeDashArray().setAll(CIRCLE_STROKE_LENGTH, CIRCLE_STROKE_LENGTH);
+        circle.setStrokeDashOffset(CIRCLE_STROKE_LENGTH);
+        circle.setOpacity(0);
+        double circleStart = delayMs + 340;
+        frames.add(new KeyFrame(Duration.millis(circleStart),
+                new KeyValue(circle.opacityProperty(), 0),
+                new KeyValue(circle.strokeDashOffsetProperty(), CIRCLE_STROKE_LENGTH)));
+        frames.add(new KeyFrame(Duration.millis(circleStart + 16),
+                new KeyValue(circle.opacityProperty(), restCircleOpacity)));
+        frames.add(new KeyFrame(Duration.millis(circleStart + 320),
+                new KeyValue(circle.strokeDashOffsetProperty(), 0, FORM_EASE)));
+
+        star.setOpacity(0);
+        star.setScaleX(0.25);
+        star.setScaleY(0.25);
+        double starStart = delayMs + 630;
+        frames.add(new KeyFrame(Duration.millis(starStart),
+                new KeyValue(star.opacityProperty(), 0),
+                new KeyValue(star.scaleXProperty(), 0.25),
+                new KeyValue(star.scaleYProperty(), 0.25)));
+        frames.add(new KeyFrame(Duration.millis(starStart + 75),
+                new KeyValue(star.opacityProperty(), restStarOpacity, FORM_EASE),
+                new KeyValue(star.scaleXProperty(), 1.18, FORM_EASE),
+                new KeyValue(star.scaleYProperty(), 1.18, FORM_EASE)));
+        frames.add(new KeyFrame(Duration.millis(starStart + 140),
+                new KeyValue(star.scaleXProperty(), 1.0, FORM_EASE),
+                new KeyValue(star.scaleYProperty(), 1.0, FORM_EASE)));
+
+        entranceAnimation = new Timeline(frames.toArray(new KeyFrame[0]));
+        entranceAnimation.setOnFinished(event -> {
+            entranceAnimation = null;
+            resetEntrance();
+        });
+        entranceAnimation.play();
+    }
+
+    public void stopEntrance() {
+        if (entranceAnimation == null) {
             return;
         }
+        entranceAnimation.stop();
+        entranceAnimation = null;
+        resetEntrance();
+    }
+
+    private void resetEntrance() {
+        tilt.setOpacity(restTiltOpacity);
+        tilt.setTranslateY(0);
+        for (Label label : baselines.keySet()) {
+            label.setOpacity(restLabelOpacity.getOrDefault(label, label.getOpacity()));
+            label.setTranslateY(0);
+        }
+        for (Polygon[] passes : highlights.values()) {
+            for (Polygon pass : passes) {
+                pass.setClip(null);
+            }
+        }
+        circle.getStrokeDashArray().clear();
+        circle.setStrokeDashOffset(0);
+        circle.setOpacity(restCircleOpacity);
+        star.setOpacity(restStarOpacity);
+        star.setScaleX(1);
+        star.setScaleY(1);
+    }
+
+    private static final class DenialStamp extends VBox {
+        private static final double FULL_INK = 0.9;
+        private static final Interpolator EASE_IN = Interpolator.SPLINE(0.32, 0, 0.67, 0);
+        private static final Interpolator EASE_OUT = Interpolator.SPLINE(0.33, 1, 0.68, 1);
+
+        private final HBox word = new HBox(3);
+        private final Label reason = new Label();
+        private Animation animation;
+
+        private DenialStamp(String id, double centerY) {
+            setId(id);
+            getStyleClass().add("stamp");
+            setVisible(false);
+            setOpacity(FULL_INK);
+            setMouseTransparent(true);
+            setRotate(-12);
+            setBlendMode(BlendMode.MULTIPLY);
+            layoutXProperty().bind(widthProperty().multiply(-0.5).add(208));
+            layoutYProperty().bind(heightProperty().multiply(-0.5).add(centerY));
+
+            word.setId(id + "-word");
+            word.getStyleClass().add("stamp-word");
+            for (char letter : "DENIED".toCharArray()) {
+                word.getChildren().add(new Text(String.valueOf(letter)));
+            }
+
+            reason.setId(id + "-reason");
+            reason.getStyleClass().add("stamp-reason");
+            reason.setWrapText(true);
+            getChildren().addAll(word, reason);
+        }
+
+        private void slam(String message) {
+            stopAnimation();
+            reason.setText(message);
+            setScaleX(1.45);
+            setScaleY(1.45);
+            setOpacity(0);
+            setVisible(true);
+            animation = new Timeline(
+                    new KeyFrame(Duration.millis(110),
+                            new KeyValue(scaleXProperty(), 0.96, EASE_IN),
+                            new KeyValue(scaleYProperty(), 0.96, EASE_IN),
+                            new KeyValue(opacityProperty(), 0.405, Interpolator.LINEAR)),
+                    new KeyFrame(Duration.millis(112),
+                            new KeyValue(opacityProperty(), 0.765, Interpolator.LINEAR)),
+                    new KeyFrame(Duration.millis(200),
+                            new KeyValue(scaleXProperty(), 1.0, EASE_OUT),
+                            new KeyValue(scaleYProperty(), 1.0, EASE_OUT),
+                            new KeyValue(opacityProperty(), FULL_INK, EASE_OUT)));
+            animation.setOnFinished(event -> animation = null);
+            animation.play();
+        }
+
+        private void fade() {
+            if (!isVisible() || animation instanceof FadeTransition) {
+                return;
+            }
+            stopAnimation();
+            FadeTransition fade = new FadeTransition(Duration.millis(120), this);
+            fade.setFromValue(getOpacity());
+            fade.setToValue(0);
+            fade.setInterpolator(EASE_OUT);
+            fade.setOnFinished(event -> {
+                animation = null;
+                hide();
+            });
+            animation = fade;
+            animation.play();
+        }
+
+        private void hide() {
+            stopAnimation();
+            setVisible(false);
+            setScaleX(1.0);
+            setScaleY(1.0);
+            setOpacity(FULL_INK);
+        }
+
+        private void stopAnimation() {
+            if (animation != null) {
+                animation.stop();
+                animation = null;
+            }
+        }
+
+        @Override
+        protected double computePrefWidth(double height) {
+            return snappedLeftInset() + word.prefWidth(-1) + snappedRightInset();
+        }
+    }
+
+    private void turn(boolean showBack) {
+        if (flipping || targetBack == showBack) {
+            return;
+        }
+        stopEntrance();
         flipping = true;
+        targetBack = showBack;
+        clearDenial();
         flip.setMouseTransparent(true);
         RotateTransition turn = new RotateTransition(Duration.millis(400), flip);
         turn.setFromAngle(showBack ? 0 : 180);

@@ -21,16 +21,25 @@ To hear about the player's money after each round (for high scores):
 */
 public final class BlackjackView extends StackPane {
     private IntConsumer onRoundEnd = money -> { };
+    private BlackjackTable activeTable;
 
     public BlackjackView() {
         showMenu();
     }
 
     public void setOnRoundEnd(IntConsumer listener) {
-        onRoundEnd = listener;
+        onRoundEnd = listener == null ? money -> { } : listener;
+    }
+
+    public void stop() {
+        if (activeTable != null) {
+            activeTable.stop();
+            activeTable = null;
+        }
     }
 
     private void showMenu() {
+        stop();
         Label title = new Label("BLACKJACK");
         title.setStyle("-fx-font-family: 'Archivo Black'; -fx-font-size: 48px;");
 
@@ -63,6 +72,8 @@ public final class BlackjackView extends StackPane {
     }
 
     private void showTable(BlackjackGame game) {
-        getChildren().setAll(new BlackjackTable(game, this::showMenu, money -> onRoundEnd.accept(money)));
+        stop();
+        activeTable = new BlackjackTable(game, this::showMenu, money -> onRoundEnd.accept(money));
+        getChildren().setAll(activeTable);
     }
 }

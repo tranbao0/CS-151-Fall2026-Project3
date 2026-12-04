@@ -34,6 +34,7 @@ public final class BlackjackTable extends BorderPane {
     private int pendingBet;
     private boolean waitingForBot;
     private boolean roundReported;
+    private PauseTransition autoTurnPause;
 
     public BlackjackTable(BlackjackGame game, Runnable backToBlackjackMenu, IntConsumer onRoundEnd) {
         this.game = game;
@@ -198,14 +199,23 @@ public final class BlackjackTable extends BorderPane {
 
     // ---------- Bots, saving, and scores ----------
 
+    void stop() {
+        if (autoTurnPause != null) {
+            autoTurnPause.stop();
+            autoTurnPause = null;
+        }
+        waitingForBot = false;
+    }
+
     // Bots and the dealer move one step at a time, with a short pause so the player can follow along.
     private void scheduleAutoTurn() {
         if (!game.isAutoTurn() || waitingForBot) {
             return;
         }
         waitingForBot = true;
-        PauseTransition pause = new PauseTransition(Duration.seconds(0.9));
-        pause.setOnFinished(event -> {
+        autoTurnPause = new PauseTransition(Duration.seconds(0.9));
+        autoTurnPause.setOnFinished(event -> {
+            autoTurnPause = null;
             waitingForBot = false;
             // Stop if the player left this screen with the Main Menu button.
             if (getScene() != null) {
@@ -213,7 +223,7 @@ public final class BlackjackTable extends BorderPane {
                 refresh();
             }
         });
-        pause.play();
+        autoTurnPause.play();
     }
 
     private void showSaveString() {

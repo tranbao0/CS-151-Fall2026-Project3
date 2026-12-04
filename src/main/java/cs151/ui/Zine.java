@@ -14,6 +14,7 @@ import javafx.scene.text.Font;
 public final class Zine {
     public static final double PAGE_WIDTH = 960;
     public static final double PAGE_HEIGHT = 600;
+    public static final double WINDOW_HEIGHT = 670;
     public static final Color PAPER = Color.web("#ffffff");
     public static final Color SHEET = Color.web("#ffffff");
     public static final Color INK = Color.web("#1d1d1d");

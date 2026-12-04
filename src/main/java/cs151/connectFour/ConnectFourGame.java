@@ -16,6 +16,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.control.Label;
 import javafx.scene.shape.Polygon;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 
 
 public final class ConnectFourGame {
@@ -30,6 +31,9 @@ public final class ConnectFourGame {
     private Label label;
     private final VBox entireView;
     private final Polygon[] arrows = new Polygon[7];
+    private Runnable onExit = this::reset;
+    private IntConsumer onGameOver = score -> {};
+    private int playerOneWins;
 
     public ConnectFourGame(){
         this.game = new ConnectFour();
@@ -164,11 +168,16 @@ public final class ConnectFourGame {
             cells[winRows[1]][winCols[1]].setFill(Color.GREEN);
             cells[winRows[2]][winCols[2]].setFill(Color.GREEN);
             cells[winRows[3]][winCols[3]].setFill(Color.GREEN);
+            if (curPlayer == 1) {
+                playerOneWins++;
+            }
+            onGameOver.accept(playerOneWins);
             showDialog("Player " + curPlayer + " won!");
             return;
 
             }
             else if (game.getTie()){
+                onGameOver.accept(playerOneWins);
                 showDialog("The game is tied.");
                 return;
             }
@@ -244,8 +253,7 @@ public final class ConnectFourGame {
                     reset();
             }
             else if (result.get().equals("Exit")){
-                // Figure out how to get to main page
-                //setOnExit(Runnable);
+                onExit.run();
             }
             else if (result.isEmpty()){
                 reset(); // incase the user clicks x or somehow removes the dialog box it will be null [Optional.empty()], it will just reset anyways
@@ -275,10 +283,15 @@ public final class ConnectFourGame {
             arrows[x].setStroke(Color.TRANSPARENT);
             arrows[x].setFill(Color.TRANSPARENT);
         }
-
-
+        entireView.requestFocus();
     }
 
+    public void setOnExit(Runnable onExit) {
+        this.onExit = onExit == null ? this::reset : onExit;
+    }
 
+    public void setOnGameOver(IntConsumer onGameOver) {
+        this.onGameOver = onGameOver == null ? score -> {} : onGameOver;
+    }
 
 }

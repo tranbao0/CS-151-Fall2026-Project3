@@ -12,7 +12,11 @@ The code is split into packages by responsibility:
 
 - `cs151`: the application launcher and the JavaFX application class.
 - `cs151.manager.accounts`: accounts, username rules, and the account file.
+- `cs151.manager.audio`: local MP3 music tracks and the shared music player.
+- `cs151.manager.games`: the shared game and game-session interfaces.
 - `cs151.manager.login`: the Log In and Create Account screen.
+- `cs151.manager.menu`: the main menu, toolbar, and game navigation controller.
+- `cs151.manager.scores`: high score records, rules, and the score file.
 - `cs151.ui`: the shared look (colors, fonts, paper background, and stylesheet).
 - `cs151.utils`: a shared symmetric cipher (AES-GCM) for saved text.
 - Each game lives in its own package.
@@ -67,9 +71,9 @@ On Windows, start the application with:
 
 1. Log in with your username and password, then select **LET ME IN**.
 2. New players select **new? make an account**, fill in a username, a password, and the password again, then select **SIGN ME UP**.
-3. The main menu shows your top 5 scores and the games.
-4. Select a game to play it.
-5. Select **Main Menu** in the toolbar to go back to the main menu from any screen.
+3. The main menu shows the top 5 high scores across all players and games, and the game tiles.
+4. Select a game to play it with its own background music track.
+5. Use the toolbar to return to **MAIN MENU**, mute or unmute **MUSIC**, or **LOG OUT**.
 
 The application saves `user_accounts.txt` and `high_scores.txt` in the folder it starts from.
 
@@ -83,4 +87,4 @@ Angelica: Blackjack game
 
 Thaneesha: Connect Four game
 
-Bao: Game manager and UI (build setup, accounts and login, encrypted account file, shared look, main menu, high scores, and toolbar)
+Bao: Game manager and UI (build setup, accounts and login, encrypted account file, shared look, main menu, high scores, toolbar, and per-game music)

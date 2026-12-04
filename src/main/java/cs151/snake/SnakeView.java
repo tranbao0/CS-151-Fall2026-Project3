@@ -9,6 +9,7 @@ import javafx.util.Duration;
 import javafx.scene.control.*;
 import javafx.scene.paint.Color;
 import java.util.ArrayList;
+import java.util.function.IntConsumer;
 
 
 public final class SnakeView extends BorderPane {
@@ -23,6 +24,8 @@ public final class SnakeView extends BorderPane {
     private SnakeGame snakeGame = new SnakeGame();
     private Timeline timeline;
     private boolean inPlay;
+    private boolean stopped;
+    private IntConsumer onGameOver = score -> {};
 
     // Creates the snake game scene
     public SnakeView() {
@@ -44,6 +47,9 @@ public final class SnakeView extends BorderPane {
         setFocusTraversable(true);
         requestFocus();
         setOnKeyPressed(event -> {
+            if (stopped) {
+                return;
+            }
             switch (event.getCode()) {
                 case UP:
                     snakeGame.setDirection(Direction.UP);
@@ -134,6 +140,8 @@ public final class SnakeView extends BorderPane {
             eatCheck();
             if (snakeGame.isGameOver()) {
                 timeline.stop();
+                inPlay = false;
+                onGameOver.accept(snakeGame.getScore());
                 displayGameOver();
             }
             else {
@@ -264,6 +272,18 @@ public final class SnakeView extends BorderPane {
     private void updateScore() {
         scoreLabel = new Label("Score: " + snakeGame.getScore() + "\nHigh Score: " + snakeGame.getHighScore());
         styleLabel();
+    }
+
+    public void setOnGameOver(IntConsumer listener) {
+        onGameOver = listener == null ? score -> {} : listener;
+    }
+
+    public void stop() {
+        stopped = true;
+        inPlay = false;
+        if (timeline != null) {
+            timeline.stop();
+        }
     }
 
 }
