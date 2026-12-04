@@ -1,6 +1,5 @@
 package cs151.connectFour;
 
-import java.util.Scanner;
 
 public class ConnectFour {
     private boolean tie;
@@ -25,35 +24,7 @@ public class ConnectFour {
         this.winCols = new int[4];
     }
 
-public static void main(String [] args){
-
-    // Delete main method later
-
-    ConnectFour game = new ConnectFour();
-
-    // Standard Connect Four game is 6 rows and 7 columns
-
-    /*
-
-    - Chose to do int 2D array
-    - can have no entries represented by int value 0
-    - Player 1 is represented by int value 1
-    - Player 2 is represented by int value 2
-
-    */
-
-    int [][] board = new int [6][7]; // all values should be initialized to 0 already
-
-    game.play(board);
-
-
-}
-
-
-
-
-// Will delete this method later
-
+// Method was previously used for testing
 public  void printBoard(int [][] board){
     for (int i = 0; i < board.length; i++){
         for (int j =0; j < board[i].length; j ++){
@@ -215,66 +186,6 @@ public boolean checkWin(int [][] board, int player){
         }
         return loc; // just means that the game must go on
     }
-
-
-
-
-
-
-    public boolean play(int[][] board) {
-        
-
-        try (Scanner sc = new Scanner(System.in)) { // Open scanner with a try with resources for closing at the end
-            int player = 1;
-            printBoard(board);
-            
-            while (!isFull(board)) {
-
-                System.out.println("Player " + player + " is playing right now.");
-                System.out.println("Enter a column number from 0-6");
-
-                int colChosen = sc.nextInt();
-                boolean valid = canPlace(board, colChosen);
-
-                // Incase the user keeps choosing an incorrect column
-                while (!valid){
-                    System.out.println("The column you chose is not available. Please choose again.");
-                    colChosen = sc.nextInt();
-                    valid = canPlace(board, colChosen);
-                }
-                
-                if (valid) {
-                    place(board, colChosen, player);
-                    printBoard(board);
-                    boolean win = checkWin(board, player);
-                    if (win){
-
-                        System.out.println("Great job player " + player + " you won!");
-                        return true;
-                    }
-                    // printBoard(board);
-                    System.out.println();
-                }
-
-                // Switching the players here
-                // I earlier tried a system where both players were in the while loop - but this became too complicated
-                // Easier to switch it in the loop
-                if (player == 1){
-                    player = 2;
-                }
-                else {
-                    player = 1;
-                }
-            }
-        
-            System.out.println("Tie!");
-            sc.close(); // Will this code be reached? if win
-            return false;
-
-        }
-    }
-
-
     public int getWinner (){
         return winner;
     }

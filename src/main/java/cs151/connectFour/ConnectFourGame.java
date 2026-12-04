@@ -14,9 +14,10 @@ import javafx.scene.shape.Circle;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.control.Label;
+import javafx.scene.shape.Polygon;
 
 
-public class ConnectFourGame {
+public final class ConnectFourGame {
     // Used similar layout to class Example of TicTacToe, since I need to use a grid for Connect Four as well
     private final GridPane grid;
     private final Circle[][] cells = new Circle[6][7]; // I want to keep this as I reference the game logic
@@ -27,12 +28,7 @@ public class ConnectFourGame {
     private int currentCol = 0;
     private Label label;
     private final VBox entireView;
-
-
-    // Set up View here, and then put it in ??
-
-
-
+    private final Polygon[] arrows = new Polygon[7];
 
     public ConnectFourGame(){
         this.game = new ConnectFour();
@@ -77,6 +73,19 @@ public class ConnectFourGame {
         for (int x = 0; x < 7; x++){
             vbox[x] = new VBox(10);
             vbox[x].setPadding(new Insets(10));
+            arrows[x] = new Polygon( // making the arrows
+                10.0, 0.0,
+                    24.0, 0.0,
+                    24.0, 24.0,
+                    31.0, 24.0,
+                    17.0, 40.0, // point
+                    3.0, 24.0,
+                    10.0, 24.0
+            );
+            arrows[x].setStroke(Color.TRANSPARENT); // do not want it visible right now
+            arrows[x].setFill(Color.TRANSPARENT);
+            vbox[x].getChildren().add(arrows[x]);
+            vbox[x].setAlignment(Pos.TOP_CENTER);
             for (int j = 0; j < 6; j++){
                 cells[j][x] = new Circle (35); // just want outline now, will change as player moves
                 cells[j][x].setFill(Color.WHITE);
@@ -84,7 +93,7 @@ public class ConnectFourGame {
             }
         }
         for (int x = 0; x < 7; x++){
-             final int currCol = x; // lambda expression for setOnMouseClicked requires final variable
+            final int currCol = x; // lambda expression for setOnMouseClicked requires final variable
             stackPanes[currCol] = new StackPane(vbox[x]);
             stackPanes[currCol].setStyle("-fx-background-color: lightblue;");
             
@@ -94,11 +103,15 @@ public class ConnectFourGame {
             stackPanes[currCol].setOnMouseEntered(e -> {
                 if (mousePlayer) {
                     stackPanes[currCol].setStyle("-fx-background-color: lightblue; -fx-border-color: blue;");
+                    arrows[currCol].setStroke(Color.PINK);
+                    arrows[currCol].setFill(Color.RED);
                 }
             }); // highlight
             stackPanes[currCol].setOnMouseExited(e -> {
                 if (mousePlayer) {
                     stackPanes[currCol].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;");
+                    arrows[currCol].setStroke(Color.TRANSPARENT);
+                    arrows[currCol].setFill(Color.TRANSPARENT);
                 }
             }); // unhighlight
             // add mouse click
@@ -119,6 +132,8 @@ public class ConnectFourGame {
         if (mousePlayer){
             move(col);
             stackPanes[col].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;"); // to unhighlight, else it stays highlighted even after move (when switch happens)
+            arrows[col].setStroke(Color.TRANSPARENT);
+            arrows[col].setFill(Color.TRANSPARENT);
 
         }
     }
@@ -173,6 +188,8 @@ public class ConnectFourGame {
             switch (event.getCode()){
                 case LEFT:
                     stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;");
+                    arrows[currentCol].setStroke(Color.TRANSPARENT);
+                    arrows[currentCol].setFill(Color.TRANSPARENT);
                     if (currentCol > 0){
                         currentCol--;
                     }
@@ -180,9 +197,13 @@ public class ConnectFourGame {
                         currentCol = 0;
                     }
                     stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: blue;");
+                    arrows[currentCol].setStroke(Color.PINK);
+                    arrows[currentCol].setFill(Color.YELLOW);
                     break;
                 case RIGHT:
                     stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;");
+                    arrows[currentCol].setStroke(Color.TRANSPARENT);
+                    arrows[currentCol].setFill(Color.TRANSPARENT);
                     if (currentCol < 6){
                         currentCol++;
                     }
@@ -190,11 +211,14 @@ public class ConnectFourGame {
                         currentCol = 6;
                     }
                     stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: blue;");
-                    
+                    arrows[currentCol].setStroke(Color.PINK);
+                    arrows[currentCol].setFill(Color.YELLOW);
                     break;
                 case ENTER:
                     move(currentCol);
                     stackPanes[currentCol].setStyle("-fx-background-color: lightblue; -fx-border-color: lightblue;"); // to unhighlight, else it stays highlighted even after move (when switch happens)
+                    arrows[currentCol].setStroke(Color.TRANSPARENT);
+                    arrows[currentCol].setFill(Color.TRANSPARENT);
             
                     break;
 
@@ -218,12 +242,12 @@ public class ConnectFourGame {
                 reset();
                 // figure out how to save "high scores"? probably just saving number of wins for each player?
             }
-            else if (response.equals("Exit")){
+            if (response.equals("Exit")){
                 // Figure out how to get to main page
 
             }
-            else {
-                reset(); // incase the user clicks x or somehow removes the dialog box, it will just reset anyways
+            if (response.isEmpty()){
+                reset(); // incase the user clicks x or somehow removes the dialog box it will be null [Optional.empty()], it will just reset anyways
             }
         });
     }
