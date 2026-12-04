@@ -18,8 +18,7 @@ public class SnakeGame {
 
     // creates the snake head
     public SnakeGame() {
-        head = new Coordinate(400, 200);
-        direction = Direction.RIGHT;
+        spawnHead();
     }
 
     // Moves the snake head in chosen direction and does gameplay checks
@@ -62,8 +61,8 @@ public class SnakeGame {
     public void createFood() {
         int randomX;
         int randomY;
-        randomX = (random.nextInt(28) + 10) * 20;
-        randomY = (random.nextInt(28) + 1) * 20;
+        randomX = (random.nextInt(30) + 10) * 20;
+        randomY = (random.nextInt(26) + 3) * 20;
         Coordinate food = new Coordinate(randomX, randomY);
 
         if (checkDuplicate(food)) {
@@ -74,9 +73,82 @@ public class SnakeGame {
         }
     }
 
+    // Sets the direction of the snake head
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+        System.out.println("Snake now moving: " + direction);
+    }
+
+    // Set & get methods
+    public Coordinate getHead() {
+        return head;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public boolean isEating() {
+        return eating;
+    }
+
+    public void setEating(boolean eat) {
+        eating = eat;
+    }
+
+    public Coordinate getFoodNum(int foodNum) {
+        return foodList.get(foodNum);
+    }
+
+    public int getFoodListSize() {
+        return foodList.size();
+    }
+
+    public int getEatenFoodNum() {
+        return eatenFood;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public int getHighScore() {
+        return highScore;
+    }
+
+    public Coordinate getNewBody() {
+        return bodyList.getLast();
+    }
+
+    public Coordinate getBody(int index) {
+        return bodyList.get(index);
+    }
+
+    // Spawns the head with random coordinates and direction
+    private void spawnHead() {
+        int x = (random.nextInt(10) + 20) * 20;
+        int y = (random.nextInt(10) + 10) * 20;
+        head = new Coordinate(x, y);
+        int d = random.nextInt(4);
+        switch (d) {
+            case 0:
+                direction = Direction.UP;
+                break;
+            case 1:
+                direction = Direction.DOWN;
+                break;
+            case 2:
+                direction = Direction.LEFT;
+                break;
+            case 3:
+                direction = Direction.RIGHT;
+                break;
+        }
+    }
+
     // Checks if snake head hits the border wall
     private void collisionCheck() {
-        if (head.getX() < 200 || head.getX() > 740 || head.getY() < 20 || head.getY() > 560) {
+        if (head.getX() < 200 || head.getX() > 780 || head.getY() < 60 || head.getY() > 560) {
             gameOver();
         }
     }
@@ -128,6 +200,7 @@ public class SnakeGame {
         bodyList.add(newBody);
     }
 
+    // Displays game over message
     private void gameOver() {
         gameOver = true;
         System.out.println("Game Over");
@@ -150,55 +223,6 @@ public class SnakeGame {
             }
         }
         return false;
-    }
-
-    public void setDirection(Direction direction) {
-        this.direction = direction;
-        System.out.println("Snake now moving: " + direction);
-    }
-
-    public Coordinate getHead() {
-        return head;
-    }
-
-    public boolean isGameOver() {
-        return gameOver;
-    }
-
-    public boolean isEating() {
-        return eating;
-    }
-
-    public void setEating(boolean eat) {
-        eating = eat;
-    }
-
-    public Coordinate getFoodNum(int foodNum) {
-        return foodList.get(foodNum);
-    }
-
-    public int getFoodListSize() {
-        return foodList.size();
-    }
-
-    public int getEatenFoodNum() {
-        return eatenFood;
-    }
-
-    public int getScore() {
-        return score;
-    }
-
-    public int getHighScore() {
-        return highScore;
-    }
-
-    public Coordinate getNewBody() {
-        return bodyList.getLast();
-    }
-
-    public Coordinate getBody(int index) {
-        return bodyList.get(index);
     }
     
 }

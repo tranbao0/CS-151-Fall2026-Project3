@@ -32,10 +32,7 @@ public final class SnakeView extends BorderPane {
         createPauseDisplay();
 
         // Creates a Snake Head
-        head = new Rectangle(20, 20);
-        head.setX(snakeGame.getHead().getX());
-        head.setY(snakeGame.getHead().getY());
-        getChildren().add(head);
+        createHead();
 
         // Creates initial Food pieces
         spawnFood(5);
@@ -87,11 +84,7 @@ public final class SnakeView extends BorderPane {
         updateScore();
         createPauseDisplay();
 
-        // Creates a Snake Head
-        head = new Rectangle(20, 20);
-        head.setX(snakeGame.getHead().getX());
-        head.setY(snakeGame.getHead().getY());
-        getChildren().add(head);
+        createHead();
 
         // Creates initial Food pieces
         spawnFood(5);
@@ -107,6 +100,14 @@ public final class SnakeView extends BorderPane {
         for (int j = 0; j < snakeGame.getFoodListSize(); ++j) {
             createFoodBlock(j);
         }
+    }
+
+    // Creates a snake head randomly on the board
+    private void createHead() {
+        head = new Rectangle(20, 20);
+        head.setX(snakeGame.getHead().getX());
+        head.setY(snakeGame.getHead().getY());
+        getChildren().add(head);
     }
 
     // Creates a visual food rectangle on the game board
@@ -235,7 +236,7 @@ public final class SnakeView extends BorderPane {
 
     // Creates the game board
     private void createBoard() {
-        board = new Rectangle(200, 20, 560, 560);
+        board = new Rectangle(200, 60, 600, 520);
         board.setStyle(
             "-fx-fill: transparent;" + 
             "-fx-stroke: blue;" +
@@ -248,7 +249,7 @@ public final class SnakeView extends BorderPane {
     private void styleLabel() {
         setLeft(scoreLabel);
         setAlignment(scoreLabel, Pos.CENTER_LEFT);
-        scoreLabel.setTranslateX(30);
+        scoreLabel.setTranslateX(20);
         scoreLabel.setStyle(
             "-fx-font-size: 20px;" +
             "-fx-font-family: Arial;" +
