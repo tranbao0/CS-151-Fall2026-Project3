@@ -73,11 +73,13 @@ public class SnakeGame {
         }
     }
 
+    // Sets the direction of the snake head
     public void setDirection(Direction direction) {
         this.direction = direction;
         System.out.println("Snake now moving: " + direction);
     }
 
+    // Set & get methods
     public Coordinate getHead() {
         return head;
     }
@@ -122,11 +124,12 @@ public class SnakeGame {
         return bodyList.get(index);
     }
 
+    // Spawns the head with random coordinates and direction
     private void spawnHead() {
         int x = (random.nextInt(10) + 20) * 20;
         int y = (random.nextInt(10) + 10) * 20;
         head = new Coordinate(x, y);
-        int d = random.nextInt(3);
+        int d = random.nextInt(4);
         switch (d) {
             case 0:
                 direction = Direction.UP;
@@ -197,6 +200,7 @@ public class SnakeGame {
         bodyList.add(newBody);
     }
 
+    // Displays game over message
     private void gameOver() {
         gameOver = true;
         System.out.println("Game Over");

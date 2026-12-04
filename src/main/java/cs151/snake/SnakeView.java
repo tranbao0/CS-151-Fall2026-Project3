@@ -84,11 +84,7 @@ public final class SnakeView extends BorderPane {
         updateScore();
         createPauseDisplay();
 
-        // Creates a Snake Head
-        head = new Rectangle(20, 20);
-        head.setX(snakeGame.getHead().getX());
-        head.setY(snakeGame.getHead().getY());
-        getChildren().add(head);
+        createHead();
 
         // Creates initial Food pieces
         spawnFood(5);
@@ -106,6 +102,7 @@ public final class SnakeView extends BorderPane {
         }
     }
 
+    // Creates a snake head randomly on the board
     private void createHead() {
         head = new Rectangle(20, 20);
         head.setX(snakeGame.getHead().getX());
