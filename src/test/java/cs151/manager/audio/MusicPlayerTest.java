@@ -70,6 +70,40 @@ class MusicPlayerTest {
         assertEquals(1, backend.stops);
     }
 
+    @Test
+    void disablesAudioAfterLinkageErrorWithoutBlockingPlaybackCalls() {
+        int[] playCalls = {0};
+        int[] muteCalls = {0};
+        int[] stopCalls = {0};
+        MusicPlayer player = new MusicPlayer(new MusicPlayer.Backend() {
+            @Override
+            public void play(URL mediaUrl, double volume, boolean muted) {
+                playCalls[0]++;
+                throw new UnsatisfiedLinkError("blocked native media library");
+            }
+
+            @Override
+            public void setMuted(boolean muted) {
+                muteCalls[0]++;
+            }
+
+            @Override
+            public void stop() {
+                stopCalls[0]++;
+            }
+        });
+
+        player.play(MusicTrack.MENU);
+        player.playForGame("snake");
+        assertTrue(player.toggleMute());
+        player.stop();
+
+        assertEquals(1, playCalls[0]);
+        assertEquals(0, muteCalls[0]);
+        assertEquals(0, stopCalls[0]);
+        assertNull(player.getCurrentTrack());
+    }
+
     private static final class RecordingBackend implements MusicPlayer.Backend {
         private final List<URL> played = new ArrayList<>();
         private boolean muted;

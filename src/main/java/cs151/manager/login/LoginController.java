@@ -75,6 +75,11 @@ public final class LoginController {
     private void completeLogin(Username username) {
         loggedIn = true;
         view.clearDenial();
-        onLogin.accept(username);
+        try {
+            onLogin.accept(username);
+        } catch (RuntimeException | Error failure) {
+            loggedIn = false;
+            throw failure;
+        }
     }
 }
