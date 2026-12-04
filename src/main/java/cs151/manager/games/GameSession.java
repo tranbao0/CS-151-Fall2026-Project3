@@ -8,4 +8,8 @@ public interface GameSession {
 
     // The manager saves the score to high_scores.txt.
     void reportScore(int score);
+
+    // Returns to the main menu from inside a game.
+    default void exitGame() {
+    }
 }

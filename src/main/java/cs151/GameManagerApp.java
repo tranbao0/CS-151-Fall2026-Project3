@@ -5,7 +5,10 @@ import cs151.manager.accounts.FileAccountStore;
 import cs151.manager.accounts.Username;
 import cs151.manager.audio.MusicPlayer;
 import cs151.manager.audio.MusicTrack;
+import cs151.manager.games.BlackjackGameAdapter;
+import cs151.manager.games.ConnectFourGameAdapter;
 import cs151.manager.games.Game;
+import cs151.manager.games.SnakeGameAdapter;
 import cs151.manager.login.LoginController;
 import cs151.manager.login.LoginView;
 import cs151.manager.menu.MainMenuView;
@@ -57,7 +60,7 @@ public class GameManagerApp extends Application {
         root = new PaperPane();
         LoginView initialLogin = createLoginView();
         root.getChildren().add(initialLogin);
-        Scene scene = new Scene(root, Zine.PAGE_WIDTH, Zine.PAGE_HEIGHT);
+        Scene scene = new Scene(root, Zine.PAGE_WIDTH, Zine.WINDOW_HEIGHT);
         scene.getStylesheets().add(Zine.stylesheet());
         stage.setScene(scene);
         stage.setTitle("Some Classic Games");
@@ -75,7 +78,10 @@ public class GameManagerApp extends Application {
     }
 
     protected List<Game> registeredGames() {
-        return List.of();
+        return List.of(
+                new BlackjackGameAdapter(),
+                new SnakeGameAdapter(),
+                new ConnectFourGameAdapter());
     }
 
     private LoginView createLoginView() {
@@ -105,8 +111,11 @@ public class GameManagerApp extends Application {
         StackPane content = new StackPane(menu);
         shell.setCenter(content);
 
-        toolbar.getMenuButton().setOnAction(event -> {
+        Runnable returnToMenu = () -> {
             finishPendingContentTransition();
+            if (content.getChildren().isEmpty() || content.getChildren().get(0) == menu) {
+                return;
+            }
             menuController.stopActiveGame();
             musicPlayer.play(MusicTrack.MENU);
             toolbar.clearError();
@@ -115,7 +124,8 @@ public class GameManagerApp extends Application {
             Node departing = content.getChildren().get(0);
             transitionToMenu(content, departing, menu);
             menu.requestFocus();
-        });
+        };
+        toolbar.getMenuButton().setOnAction(event -> returnToMenu.run());
         toolbar.getMusicButton().setOnAction(event -> toolbar.setMuted(musicPlayer.toggleMute()));
         toolbar.getLogoutButton().setOnAction(event -> {
             finishPendingContentTransition();
@@ -134,7 +144,7 @@ public class GameManagerApp extends Application {
             finishPendingContentTransition();
             menu.stopEntrance();
             toolbar.clearError();
-            Parent gameView = menuController.startGame(gameId, currentPlayer, toolbar::showError);
+            Parent gameView = menuController.startGame(gameId, currentPlayer, toolbar::showError, returnToMenu);
             musicPlayer.playForGame(gameId);
             toolbar.setOnMenu(false);
             transitionToGame(content, menu, gameView);

@@ -7,8 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cs151.manager.accounts.Username;
+import cs151.manager.games.BlackjackGameAdapter;
+import cs151.manager.games.ConnectFourGameAdapter;
 import cs151.manager.games.Game;
 import cs151.manager.games.GameSession;
+import cs151.manager.games.SnakeGameAdapter;
 import cs151.manager.scores.HighScore;
 import cs151.manager.scores.HighScoreService;
 import cs151.manager.scores.HighScoreStore;
@@ -91,6 +94,44 @@ class MenuControllerTest {
         assertEquals(HighScoreService.DEFAULT_SCORE, snake.session.bestScore());
         snake.session.reportScore(12);
         assertEquals(List.of("can't read high scores", "can't save high score"), errors);
+    }
+
+    @Test
+    void ignoresSessionCallbacksAfterGameStopsAndSupportsExit() throws IOException {
+        MemoryStore store = new MemoryStore();
+        HighScoreService scores = new HighScoreService(store);
+        StubGame connectFour = new StubGame("connect-four", "Connect 4");
+        MenuController controller = new MenuController(scores, List.of(connectFour));
+        Username player = new Username("Bao");
+        int[] exits = {0};
+
+        controller.startGame("connect-four", player, null, () -> exits[0]++);
+        connectFour.session.reportScore(2);
+        connectFour.session.exitGame();
+        assertEquals(1, exits[0]);
+        assertEquals(2, scores.bestScore(player, "connect-four"));
+
+        controller.stopActiveGame();
+        connectFour.session.reportScore(99);
+        connectFour.session.exitGame();
+        assertEquals(1, exits[0]);
+        assertEquals(2, scores.bestScore(player, "connect-four"));
+    }
+
+    @Test
+    void registersAllThreeGameAdapters() {
+        HighScoreService scores = new HighScoreService(new MemoryStore());
+        MenuController controller = new MenuController(scores, List.of(
+                new BlackjackGameAdapter(),
+                new SnakeGameAdapter(),
+                new ConnectFourGameAdapter()));
+
+        assertTrue(controller.hasGame(MainMenuView.BLACKJACK_ID));
+        assertTrue(controller.hasGame(MainMenuView.SNAKE_ID));
+        assertTrue(controller.hasGame(MainMenuView.CONNECT_FOUR_ID));
+        assertEquals("Blackjack", controller.displayTitle(MainMenuView.BLACKJACK_ID));
+        assertEquals("Snake", controller.displayTitle(MainMenuView.SNAKE_ID));
+        assertEquals("Connect 4", controller.displayTitle(MainMenuView.CONNECT_FOUR_ID));
     }
 
     private static final class StubGame implements Game {

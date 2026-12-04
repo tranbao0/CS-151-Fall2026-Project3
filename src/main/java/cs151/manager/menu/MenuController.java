@@ -22,6 +22,7 @@ public final class MenuController {
     private final HighScoreService scores;
     private final Map<String, Game> games = new LinkedHashMap<>();
     private Game activeGame;
+    private GameSession activeSession;
 
     public MenuController(HighScoreService scores, List<Game> registeredGames) {
         this.scores = Objects.requireNonNull(scores);
@@ -60,29 +61,43 @@ public final class MenuController {
     }
 
     public Parent startGame(String gameId, Username player, Consumer<String> onScoreError) {
+        return startGame(gameId, player, onScoreError, null);
+    }
+
+    public Parent startGame(String gameId, Username player, Consumer<String> onScoreError, Runnable onExit) {
         Objects.requireNonNull(player);
         Game game = games.get(gameId);
         if (game == null) {
             return null;
         }
         stopActiveGame();
-        GameSession session = createSession(player, game.id(), onScoreError);
-        Parent view = Objects.requireNonNull(game.start(session), "Game start returned null.");
+        GameSession session = createSession(player, game.id(), onScoreError, onExit);
+        activeSession = session;
+        Parent view;
+        try {
+            view = Objects.requireNonNull(game.start(session), "Game start returned null.");
+        } catch (RuntimeException exception) {
+            activeSession = null;
+            throw exception;
+        }
         activeGame = game;
         return view;
     }
 
     public void stopActiveGame() {
         if (activeGame == null) {
+            activeSession = null;
             return;
         }
         Game running = activeGame;
         activeGame = null;
+        activeSession = null;
         running.stop();
     }
 
-    GameSession createSession(Username player, String gameId, Consumer<String> onScoreError) {
+    GameSession createSession(Username player, String gameId, Consumer<String> onScoreError, Runnable onExit) {
         Consumer<String> errorHandler = onScoreError == null ? message -> {} : onScoreError;
+        Runnable exitHandler = onExit == null ? () -> {} : onExit;
         return new GameSession() {
             @Override
             public String username() {
@@ -101,11 +116,22 @@ public final class MenuController {
 
             @Override
             public void reportScore(int score) {
+                if (activeSession != this) {
+                    return;
+                }
                 try {
                     scores.reportScore(player, gameId, score);
                 } catch (IOException exception) {
                     errorHandler.accept("can't save high score");
                 }
+            }
+
+            @Override
+            public void exitGame() {
+                if (activeSession != this) {
+                    return;
+                }
+                exitHandler.run();
             }
         };
     }
