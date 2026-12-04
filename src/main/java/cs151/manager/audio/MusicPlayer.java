@@ -23,6 +23,7 @@ public final class MusicPlayer {
     private final Backend backend;
     private MusicTrack currentTrack;
     private boolean muted;
+    private boolean backendUnavailable;
 
     public MusicPlayer() {
         this(new JavaFxBackend());
@@ -42,7 +43,16 @@ public final class MusicPlayer {
             return;
         }
         currentTrack = track;
-        backend.play(url, PLAYBACK_VOLUME, muted);
+        if (backendUnavailable) {
+            return;
+        }
+        try {
+            backend.play(url, PLAYBACK_VOLUME, muted);
+        } catch (LinkageError ignored) {
+            backendUnavailable = true;
+        } catch (RuntimeException ignored) {
+            // Skip playback when the local audio backend cannot play this track.
+        }
     }
 
     public void playForGame(String gameId) {
@@ -55,7 +65,16 @@ public final class MusicPlayer {
 
     public void setMuted(boolean muted) {
         this.muted = muted;
-        backend.setMuted(muted);
+        if (backendUnavailable) {
+            return;
+        }
+        try {
+            backend.setMuted(muted);
+        } catch (LinkageError ignored) {
+            backendUnavailable = true;
+        } catch (RuntimeException ignored) {
+            // Ignore audio backend errors when updating mute state.
+        }
     }
 
     public boolean toggleMute() {
@@ -69,7 +88,16 @@ public final class MusicPlayer {
 
     public void stop() {
         currentTrack = null;
-        backend.stop();
+        if (backendUnavailable) {
+            return;
+        }
+        try {
+            backend.stop();
+        } catch (LinkageError ignored) {
+            backendUnavailable = true;
+        } catch (RuntimeException ignored) {
+            // Ignore audio backend errors when stopping playback.
+        }
     }
 
     private static final class JavaFxBackend implements Backend {
@@ -95,6 +123,9 @@ public final class MusicPlayer {
                 activeFade = new Timeline(new KeyFrame(FADE_DURATION,
                         new KeyValue(player.volumeProperty(), volume)));
                 activeFade.play();
+            } catch (LinkageError error) {
+                activePlayer = null;
+                throw error;
             } catch (RuntimeException ignored) {
                 // Headless or codec-less environments skip playback without blocking the app.
                 activePlayer = null;
@@ -131,7 +162,7 @@ public final class MusicPlayer {
                         new KeyValue(previous.volumeProperty(), 0.0)));
                 fade.setOnFinished(event -> disposeQuietly(previous));
                 fade.play();
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException | LinkageError ignored) {
                 disposeQuietly(previous);
             }
         }
@@ -143,7 +174,7 @@ public final class MusicPlayer {
             try {
                 player.stop();
                 player.dispose();
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException | LinkageError ignored) {
                 // Ignore disposal errors from unavailable audio backends.
             }
         }
