@@ -244,6 +244,7 @@ public final class ConnectFourGame {
             }
             if (response.equals("Exit")){
                 // Figure out how to get to main page
+                //setOnExit(Runnable);
 
             }
             if (response.isEmpty()){
@@ -266,6 +267,11 @@ public final class ConnectFourGame {
         changeLabel(true);
         game.setWinCols();
         game.setWinRows();
+
+        for (int x = 0; x < 7; x++){
+            arrows[x].setStroke(Color.TRANSPARENT);
+            arrows[x].setFill(Color.TRANSPARENT);
+        }
 
 
     }
