@@ -16,6 +16,10 @@ public final class SnakeView extends BorderPane {
 
     private Rectangle head;
     private Rectangle board;
+    private Rectangle bar;
+    private Rectangle bar2;
+    private Rectangle bar3;
+    private Rectangle bar4;
     private Label scoreLabel = new Label("Score: 0");
     private Label pauseLabel = new Label("Snake Game is paused.");
     private Label gameLabel = new Label("");
@@ -192,7 +196,7 @@ public final class SnakeView extends BorderPane {
     // Increases snake speed upon eating food
     private void increaseSpeed() {
         if (timeline.getRate() < 5) {
-            timeline.setRate(timeline.getRate() * 1.03);
+            timeline.setRate(timeline.getRate() * 1.05);
         }
     }
 
@@ -203,7 +207,7 @@ public final class SnakeView extends BorderPane {
         gameLabel.setStyle(
             "-fx-font-size: 50px;" +
             "-fx-font-family: Arial;" +
-            "-fx-background-color: #DDE7E8;" +
+            "-fx-background-color: #FFB6C1;" +
             "-fx-border-color: #8DB2CC;" +
             "-fx-border-width: 2px;" +
             "-fx-padding: 8px;"
@@ -233,7 +237,7 @@ public final class SnakeView extends BorderPane {
         pauseLabel.setStyle(
             "-fx-font-size: 50px;" +
             "-fx-font-family: Arial;" +
-            "-fx-background-color: #DDE7E8;" +
+            "-fx-background-color: #FFB6C1;" +
             "-fx-border-color: #8DB2CC;" +
             "-fx-border-width: 2px;" +
             "-fx-padding: 8px;"
@@ -244,13 +248,33 @@ public final class SnakeView extends BorderPane {
 
     // Creates the game board
     private void createBoard() {
-        board = new Rectangle(200, 60, 600, 520);
+        board = new Rectangle(200, 57, 600, 520);
         board.setStyle(
             "-fx-fill: transparent;" + 
             "-fx-stroke: blue;" +
             "-fx-stroke-width: 5;"
         );
         getChildren().add(board);
+        bar = new Rectangle(0, 0, 960, 56);
+        bar.setStyle(
+            "-fx-fill: #DDE7E8;" 
+        );
+        getChildren().add(bar);
+        bar2 = new Rectangle(0, 577, 960, 40);
+        bar2.setStyle(
+            "-fx-fill: #DDE7E8;" 
+        );
+        getChildren().add(bar2);
+        bar3 = new Rectangle(801, 57, 159, 520);
+        bar3.setStyle(
+            "-fx-fill: #DDE7E8;" 
+        );
+        getChildren().add(bar3);
+        bar4 = new Rectangle(0, 57, 199, 520);
+        bar4.setStyle(
+            "-fx-fill: #DDE7E8;" 
+        );
+        getChildren().add(bar4);
     }
 
     // Places a design on the label
@@ -261,7 +285,7 @@ public final class SnakeView extends BorderPane {
         scoreLabel.setStyle(
             "-fx-font-size: 20px;" +
             "-fx-font-family: Arial;" +
-            "-fx-background-color: #DDE7E8;" +
+            "-fx-background-color: #FFB6C1;" +
             "-fx-border-color: #8DB2CC;" +
             "-fx-border-width: 2px;" +
             "-fx-padding: 8px;"
