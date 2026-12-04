@@ -18,8 +18,7 @@ public class SnakeGame {
 
     // creates the snake head
     public SnakeGame() {
-        head = new Coordinate(400, 200);
-        direction = Direction.RIGHT;
+        spawnHead();
     }
 
     // Moves the snake head in chosen direction and does gameplay checks
@@ -71,6 +70,76 @@ public class SnakeGame {
         }
         else {
             foodList.add(food);
+        }
+    }
+
+    public void setDirection(Direction direction) {
+        this.direction = direction;
+        System.out.println("Snake now moving: " + direction);
+    }
+
+    public Coordinate getHead() {
+        return head;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public boolean isEating() {
+        return eating;
+    }
+
+    public void setEating(boolean eat) {
+        eating = eat;
+    }
+
+    public Coordinate getFoodNum(int foodNum) {
+        return foodList.get(foodNum);
+    }
+
+    public int getFoodListSize() {
+        return foodList.size();
+    }
+
+    public int getEatenFoodNum() {
+        return eatenFood;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public int getHighScore() {
+        return highScore;
+    }
+
+    public Coordinate getNewBody() {
+        return bodyList.getLast();
+    }
+
+    public Coordinate getBody(int index) {
+        return bodyList.get(index);
+    }
+
+    private void spawnHead() {
+        int x = (random.nextInt(10) + 20) * 20;
+        int y = (random.nextInt(10) + 10) * 20;
+        head = new Coordinate(x, y);
+        int d = random.nextInt(3);
+        switch (d) {
+            case 0:
+                direction = Direction.UP;
+                break;
+            case 1:
+                direction = Direction.DOWN;
+                break;
+            case 2:
+                direction = Direction.LEFT;
+                break;
+            case 3:
+                direction = Direction.RIGHT;
+                break;
         }
     }
 
@@ -150,55 +219,6 @@ public class SnakeGame {
             }
         }
         return false;
-    }
-
-    public void setDirection(Direction direction) {
-        this.direction = direction;
-        System.out.println("Snake now moving: " + direction);
-    }
-
-    public Coordinate getHead() {
-        return head;
-    }
-
-    public boolean isGameOver() {
-        return gameOver;
-    }
-
-    public boolean isEating() {
-        return eating;
-    }
-
-    public void setEating(boolean eat) {
-        eating = eat;
-    }
-
-    public Coordinate getFoodNum(int foodNum) {
-        return foodList.get(foodNum);
-    }
-
-    public int getFoodListSize() {
-        return foodList.size();
-    }
-
-    public int getEatenFoodNum() {
-        return eatenFood;
-    }
-
-    public int getScore() {
-        return score;
-    }
-
-    public int getHighScore() {
-        return highScore;
-    }
-
-    public Coordinate getNewBody() {
-        return bodyList.getLast();
-    }
-
-    public Coordinate getBody(int index) {
-        return bodyList.get(index);
     }
     
 }
