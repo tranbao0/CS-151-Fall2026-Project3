@@ -111,7 +111,8 @@ Game controls:
 
 The application saves `user_accounts.txt` and `high_scores.txt` in the folder it starts from.
 
-Demo video: the link is added with the final submission.
+Demo video:
+[Project 3 Demo](https://youtu.be/MuDUSlOteu4)
 
 **Contributions:**
 
